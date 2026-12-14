@@ -1,4 +1,4 @@
-# @portal-hq/node
+# @portal-hq/server
 
 Server-side SDK for [Portal](https://www.portalhq.io)'s APIs, for backends on Node 22+, Bun, Deno and Cloudflare Workers.
 
@@ -9,13 +9,13 @@ The SDK holds your Portal API Key, so run it on your server only. It refuses to 
 ## Install
 
 ```sh
-npm install @portal-hq/node
+npm install @portal-hq/server
 ```
 
 ## Quickstart
 
 ```ts
-import { createCustodianApiClient } from '@portal-hq/node/custodian-api';
+import { createCustodianApiClient } from '@portal-hq/server/custodian-api';
 
 const custodian = createCustodianApiClient({ apiKey: process.env.PORTAL_API_KEY! });
 
@@ -55,7 +55,7 @@ await custodian.getClient({ clientId }, { signal: AbortSignal.timeout(5_000), ti
 Every HTTP error response throws a `PortalApiError`:
 
 ```ts
-import { PortalApiError } from '@portal-hq/node';
+import { PortalApiError } from '@portal-hq/server';
 
 try {
   await custodian.getClient({ clientId });

@@ -22,7 +22,7 @@ if (!fs.existsSync(path.join(root, 'dist'))) {
 // Install the packed package into a scratch app, as a customer would get it from npm.
 const app = fs.mkdtempSync(path.join(os.tmpdir(), 'portal-node-smoke-'));
 const tarball = execFileSync('npm', ['pack', '--silent', '--pack-destination', app], { cwd: root, encoding: 'utf8' }).trim().split('\n').at(-1);
-fs.writeFileSync(path.join(app, 'package.json'), JSON.stringify({ private: true, type: 'module', dependencies: { '@portal-hq/node': `file:./${tarball}` } }));
+fs.writeFileSync(path.join(app, 'package.json'), JSON.stringify({ private: true, type: 'module', dependencies: { '@portal-hq/server': `file:./${tarball}` } }));
 execFileSync('npm', ['install', '--silent', '--no-audit', '--no-fund'], { cwd: app, stdio: 'inherit' });
 for (const f of ['scenario.mjs', 'main.mjs', 'worker.mjs']) fs.copyFileSync(path.join(import.meta.dirname, f), path.join(app, f));
 

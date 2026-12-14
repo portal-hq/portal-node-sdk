@@ -1,7 +1,7 @@
 // The calls every runtime makes against the mock server in smoke/run.mjs, through the installed package and the
 // runtime's own fetch.
-import { PortalApiError } from '@portal-hq/node';
-import { createCustodianApiClient } from '@portal-hq/node/custodian-api';
+import { PortalApiError } from '@portal-hq/server';
+import { createCustodianApiClient } from '@portal-hq/server/custodian-api';
 
 export async function scenario(baseUrl) {
   const custodian = createCustodianApiClient({ apiKey: 'smoke-api-key', baseUrl });

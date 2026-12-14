@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PortalApiError } from '@portal-hq/node';
-import { createCustodianApiClient, type CustodianApiClient } from '@portal-hq/node/custodian-api';
+import { PortalApiError } from '@portal-hq/server';
+import { createCustodianApiClient, type CustodianApiClient } from '@portal-hq/server/custodian-api';
 import { fakeFetch, json, settle } from './fake-fetch.js';
 
 const apiKey = 'portal-api-key';

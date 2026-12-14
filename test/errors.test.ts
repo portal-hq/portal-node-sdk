@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { PortalApiError } from '@portal-hq/node';
-import { createCustodianApiClient, PortalApiError as PortalApiErrorFromEntryPoint } from '@portal-hq/node/custodian-api';
+import { PortalApiError } from '@portal-hq/server';
+import { createCustodianApiClient, PortalApiError as PortalApiErrorFromEntryPoint } from '@portal-hq/server/custodian-api';
 import { fakeFetch, json, text } from './fake-fetch.js';
 
 const apiKey = 'portal-api-key-secret-123';

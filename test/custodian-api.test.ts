@@ -11,8 +11,8 @@ import {
   type SolanaTransactionResult,
   type StellarTransactionResult,
   type TronTransactionResult,
-} from '@portal-hq/node/custodian-api';
-import { version } from '@portal-hq/node';
+} from '@portal-hq/server/custodian-api';
+import { version } from '@portal-hq/server';
 import { fakeFetch, json } from './fake-fetch.js';
 
 const apiKey = 'portal-api-key-123';

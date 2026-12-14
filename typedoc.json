@@ -6,7 +6,7 @@
   ],
   "tsconfig": "tsconfig.json",
   "out": "docs-site",
-  "name": "@portal-hq/node",
+  "name": "@portal-hq/server",
   "readme": "README.md",
   "excludePrivate": true,
   "excludeInternal": true,

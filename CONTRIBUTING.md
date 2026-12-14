@@ -10,7 +10,7 @@
 | `src/<api>/generated/` | Generated code. Committed, never edited by hand. |
 | `api-surface/<api>.txt` | Snapshot of every method and request/response field, for the breaking-change check (`scripts/surface.mjs`, walker in `scripts/surface-walk.mjs`, rules in `scripts/surface-compare.mjs`). |
 | `src/runtime.ts`, `src/types.ts`, `src/errors.ts` | The hand-written layer: requests, retries, timeouts, type helpers and `PortalApiError`. |
-| `src/<api>/index.ts` | The API's entry point (`@portal-hq/node/<api>`): its client factory and exports. |
+| `src/<api>/index.ts` | The API's entry point (`@portal-hq/server/<api>`): its client factory and exports. |
 | `smoke/` | Runs the built package on Node, Bun, Deno and Workers against a local mock server. |
 
 ## Commands
@@ -44,7 +44,7 @@ Run the "Regenerate from documentation" workflow. It copies each API's spec from
 
 ## Tests
 
-Tests go through the package's public exports (`@portal-hq/node`, `@portal-hq/node/custodian-api`) with a fake `fetch` passed to the client (`test/fake-fetch.ts`). No module mocking and no spying on exports. A test that reaches the real `fetch` fails. Retry and timeout tests use fake timers.
+Tests go through the package's public exports (`@portal-hq/server`, `@portal-hq/server/custodian-api`) with a fake `fetch` passed to the client (`test/fake-fetch.ts`). No module mocking and no spying on exports. A test that reaches the real `fetch` fails. Retry and timeout tests use fake timers.
 
 ## Workflows
 
@@ -54,4 +54,4 @@ Every action in `.github/workflows/` is pinned to a commit SHA, with its version
 
 Add a changeset (`npx changeset`) to every PR that changes what customers get. On `main`, the release workflow keeps a "Version packages" PR open; merging it publishes to npm with trusted publishing and provenance, tags the release and updates the TypeDoc reference on GitHub Pages.
 
-The release workflow needs the `GH_PAT` secret (so CI runs on the Version packages PR) and a GitHub Actions trusted publisher for `release.yml` on the `@portal-hq/node` npm package. GitHub Pages must be set to deploy from GitHub Actions.
+The release workflow needs the `GH_PAT` secret (so CI runs on the Version packages PR) and a GitHub Actions trusted publisher for `release.yml` on the `@portal-hq/server` npm package. GitHub Pages must be set to deploy from GitHub Actions.

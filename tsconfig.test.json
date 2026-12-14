@@ -5,8 +5,8 @@
     "allowJs": true,
     "rootDir": ".",
     "paths": {
-      "@portal-hq/node": ["./src/index.ts"],
-      "@portal-hq/node/custodian-api": ["./src/custodian-api/index.ts"]
+      "@portal-hq/server": ["./src/index.ts"],
+      "@portal-hq/server/custodian-api": ["./src/custodian-api/index.ts"]
     }
   },
   "include": ["src", "test", "vitest.config.ts"]

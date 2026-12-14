@@ -6,8 +6,8 @@ const src = (p: string) => new URL(`./src/${p}`, import.meta.url).pathname;
 export default defineConfig({
   resolve: {
     alias: [
-      { find: /^@portal-hq\/node\/custodian-api$/, replacement: src('custodian-api/index.ts') },
-      { find: /^@portal-hq\/node$/, replacement: src('index.ts') },
+      { find: /^@portal-hq\/server\/custodian-api$/, replacement: src('custodian-api/index.ts') },
+      { find: /^@portal-hq\/server$/, replacement: src('index.ts') },
     ],
   },
   test: {
