@@ -94,7 +94,33 @@ export function compareSurface(previous, current) {
     return f?.side === 'req' && f.required && existingObjects.has(f.parent) && !changedKeys.has(f.key);
   });
 
-  const breaking = [...removed.filter((l) => !relaxed(l) && !widenedToUnion(l)).map((l) => `- ${l}`), ...newRequired.map((l) => `+ ${l}  (new required request field)`)];
-  const additive = added.filter((l) => !newRequired.includes(l));
+  // A response union that gains a member breaks callers that handle every member. Members are `<Name>` or
+  // `<field,names>` branches; a branch is new when its union existed before but the branch didn't.
+  const plainPath = (line) => line.replace(/\.([^.[<:?]+)\?/g, '.$1');
+  const previousPlain = previous.map(plainPath);
+  const newMembers = new Map();
+  for (const line of added) {
+    const m = plainPath(line).match(/^(\S+ res)(\S*): /);
+    if (!m) continue;
+    const tokens = m[2].split(/(?=[.[<])/).filter(Boolean);
+    tokens.forEach((t, i) => {
+      if (!t.startsWith('<')) return;
+      const union = m[1] + tokens.slice(0, i).join('');
+      const branch = union + t;
+      const existed = (p) => previousPlain.some((l) => l.startsWith(p) && /^[.[<:]/.test(l.slice(p.length)));
+      if (existed(`${union}`) && previousPlain.some((l) => l.startsWith(`${union}<`)) && !existed(branch)) {
+        if (!newMembers.has(branch)) newMembers.set(branch, []);
+        newMembers.get(branch).push(line);
+      }
+    });
+  }
+  const inNewMember = new Set([...newMembers.values()].flat());
+
+  const breaking = [
+    ...removed.filter((l) => !relaxed(l) && !widenedToUnion(l)).map((l) => `- ${l}`),
+    ...newRequired.map((l) => `+ ${l}  (new required request field)`),
+    ...[...newMembers.keys()].map((b) => `+ ${b}  (new member of a response union)`),
+  ];
+  const additive = added.filter((l) => !newRequired.includes(l) && !inNewMember.has(l));
   return { breaking, additive };
 }

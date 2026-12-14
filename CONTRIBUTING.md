@@ -8,7 +8,7 @@
 | `sdk-names/<api>.yaml` | The SDK name of every operation, keyed by HTTP method and path. |
 | `scripts/generate.mjs` | The generator: openapi-typescript writes the types, its templates write one method per operation. |
 | `src/<api>/generated/` | Generated code. Committed, never edited by hand. |
-| `api-surface/<api>.txt` | Snapshot of every method and request/response field, for the breaking-change check (`scripts/surface.mjs`, rules in `scripts/surface-compare.mjs`). |
+| `api-surface/<api>.txt` | Snapshot of every method and request/response field, for the breaking-change check (`scripts/surface.mjs`, walker in `scripts/surface-walk.mjs`, rules in `scripts/surface-compare.mjs`). |
 | `src/runtime.ts`, `src/types.ts`, `src/errors.ts` | The hand-written layer: requests, retries, timeouts, type helpers and `PortalApiError`. |
 | `src/<api>/index.ts` | The API's entry point (`@portal-hq/node/<api>`): its client factory and exports. |
 | `smoke/` | Runs the built package on Node, Bun, Deno and Workers against a local mock server. |
@@ -40,7 +40,7 @@ The "Supported chains" list in the spec's `chain` parameter description (`- \`et
 Run the "Regenerate from documentation" workflow. It copies each API's spec from `documentation` main, regenerates, and opens a PR with the surface check in its description.
 
 - If generation stops (an operation has no name, or a named operation is gone), the workflow fails and opens no PR. Add or fix the names in `sdk-names/` on a branch, then run the workflow from that branch.
-- If the surface check finds a breaking change (a method or field removed or changed, or a new required request field), CI fails on the PR. It needs a changeset with the right bump, then `npm run surface:update`.
+- If the surface check finds a breaking change (a method or field removed or changed, a new required request field, or a new member in a response union), CI fails on the PR. It needs a changeset with the right bump, then `npm run surface:update`.
 
 ## Tests
 

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { fileURLToPath } from 'node:url';
 import { compareSurface } from '../scripts/surface-compare.mjs';
+import { surfaceLines } from '../scripts/surface-walk.mjs';
 
 // Snapshot lines as scripts/surface.mjs writes them: methods, then one line per request and response field.
 const base = [
@@ -168,5 +170,49 @@ describe('compareSurface', () => {
   it('breaks when a request argument that could be left out becomes required, but not the other way round', () => {
     expect(change(['custodian.listClients(req?)'], ['custodian.listClients(req)']).breaking).toEqual(['- custodian.listClients(req?)']);
     expect(change(['custodian.getClient(req)'], ['custodian.getClient(req?)']).breaking).toEqual([]);
+  });
+
+  it('breaks when a response union gains a member, even one with the same fields as the others', () => {
+    const old = ['custodian.build res<Bitcoin>.transaction.rawTxHex: string', 'custodian.build res<Evm>.transaction.to: string'];
+    const { breaking } = compareSurface(old, [...old, 'custodian.build res<Tron>.transaction.id: string'].sort());
+
+    expect(breaking).toEqual(['+ custodian.build res<Tron>  (new member of a response union)']);
+  });
+
+  it('breaks when a request union loses a member', () => {
+    const old = ['custodian.build req<amount,chain>.amount: string', 'custodian.build req<chain,rawAmount>.rawAmount: string'];
+    const { breaking } = compareSurface(old, [old[0]!]);
+
+    expect(breaking).toEqual(['- custodian.build req<chain,rawAmount>.rawAmount: string']);
+  });
+
+  it('breaks on a buildTransaction result that goes from three chain families to five', () => {
+    const family = (name: string, field: string) => `custodian.buildTransaction res<${name}>.transaction.${field}: string`;
+    const three = [family('BitcoinTransactionResult', 'rawTxHex'), family('Eip155TransactionResult', 'to'), family('SolanaTransactionResult', 'serialized')];
+    const five = [...three, family('StellarTransactionResult', 'xdr'), family('TronTransactionResult', 'id')].sort();
+
+    expect(compareSurface(three, five).breaking).toEqual([
+      '+ custodian.buildTransaction res<StellarTransactionResult>  (new member of a response union)',
+      '+ custodian.buildTransaction res<TronTransactionResult>  (new member of a response union)',
+    ]);
+  });
+});
+
+describe('surfaceLines', () => {
+  const lines = surfaceLines(fileURLToPath(new URL('./fixtures/surface-api.ts', import.meta.url)), 'custodian');
+
+  it('branches a response union by schema, so fields with the same name stay apart', () => {
+    expect(lines).toEqual(
+      expect.arrayContaining([
+        'custodian.build res<Bitcoin>.metadata.amount?: string',
+        'custodian.build res<Evm>.metadata.amount: string',
+        'custodian.build res<Evm>.metadata.tokenSymbol?: string',
+        'custodian.build res<Evm>.transaction.to: string',
+      ]),
+    );
+  });
+
+  it('branches an unnamed request union by its field names', () => {
+    expect(lines).toEqual(expect.arrayContaining(['custodian.build req<amount,chain>.amount: string', 'custodian.build req<chain,rawAmount>.rawAmount: string']));
   });
 });
