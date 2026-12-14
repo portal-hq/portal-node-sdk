@@ -1,0 +1,26 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "entryPoints": [
+    "src/index.ts",
+    "src/custodian-api/index.ts"
+  ],
+  "tsconfig": "tsconfig.json",
+  "out": "docs-site",
+  "name": "@portal-hq/node",
+  "readme": "README.md",
+  "excludePrivate": true,
+  "excludeInternal": true,
+  "blockTags": [
+    "@description",
+    "@deprecated",
+    "@default",
+    "@example",
+    "@returns",
+    "@param",
+    "@see",
+    "@remarks"
+  ],
+  "validation": {
+    "notExported": false
+  }
+}

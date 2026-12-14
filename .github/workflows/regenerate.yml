@@ -1,0 +1,68 @@
+name: Regenerate from documentation
+
+# Pulls each API's spec from documentation main, regenerates, and opens a PR with the changes.
+# Generation stops when an operation has no SDK name or a named operation is gone: pick or fix the name in
+# sdk-names/<api>.yaml on a branch, then run this workflow from that branch.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: portal-hq/documentation
+          ref: main
+          path: documentation
+          token: ${{ secrets.GH_PAT }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Copy specs and regenerate
+        id: generate
+        run: |
+          echo "docs=$(git -C documentation rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          for names in sdk-names/*.yaml; do
+            api=$(basename "$names" .yaml)
+            cp "documentation/openapi/$api.yaml" "specs/$api.yaml"
+            node scripts/generate.mjs "$api"
+          done
+          rm -rf documentation
+
+      - name: Check the API surface
+        id: surface
+        run: |
+          {
+            echo 'report<<EOF'
+            for names in sdk-names/*.yaml; do
+              api=$(basename "$names" .yaml)
+              # Record additive changes; leave a breaking change for review (CI fails on it).
+              node scripts/surface.mjs "$api" 2>&1 && node scripts/surface.mjs "$api" --update >/dev/null || true
+            done
+            echo EOF
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: portal-hq/create-pull-request@9e5b2344021c369f621dcb89ffde8fd910dac08c # v5
+        with:
+          token: ${{ secrets.GH_PAT }}
+          branch: regenerate/documentation-main
+          delete-branch: true
+          commit-message: 'feat: regenerate from documentation@${{ steps.generate.outputs.docs }}'
+          title: Regenerate from documentation@${{ steps.generate.outputs.docs }}
+          body: |
+            Regenerated from the specs on `documentation` main at `${{ steps.generate.outputs.docs }}`.
+
+            Surface check:
+            ```
+            ${{ steps.surface.outputs.report }}
+            ```
+
+            A breaking change fails CI on this PR: it needs a changeset with the right bump, then `npm run surface:update`. Any other change that customers see needs a changeset too.
