@@ -72,6 +72,99 @@ describe('compareSurface', () => {
     expect(breaking).toEqual(['- custodian.getClient res.id: string']);
   });
 
+  it('allows a response object to become required, with its fields unchanged, but not optional', () => {
+    const optional = ['custodian.getClient res.metadata?.amount?: string', 'custodian.getClient res.metadata?.chain: string'];
+    const required = ['custodian.getClient res.metadata.amount?: string', 'custodian.getClient res.metadata.chain: string'];
+
+    expect(compareSurface(optional, required)).toEqual({ breaking: [], additive: required });
+    expect(compareSurface(required, optional).breaking).toEqual(required.map((l) => `- ${l}`));
+  });
+
+  it('breaks when a request object becomes required, but not when it becomes optional', () => {
+    const optional = ['custodian.updateCapability req.meta?.source?: string'];
+    const required = ['custodian.updateCapability req.meta.source?: string'];
+
+    expect(compareSurface(optional, required).breaking).toEqual(['- custodian.updateCapability req.meta?.source?: string']);
+    expect(compareSurface(required, optional).breaking).toEqual([]);
+  });
+
+  it('breaks when a response object becomes required but a field inside it becomes optional', () => {
+    const { breaking } = compareSurface(['custodian.getClient res.metadata?.chain: string'], ['custodian.getClient res.metadata.chain?: string']);
+
+    expect(breaking).toEqual(['- custodian.getClient res.metadata?.chain: string']);
+  });
+
+  it('breaks on a new required field in an existing request object that also became optional', () => {
+    const { breaking } = compareSurface(
+      ['custodian.updateCapability req.meta.source?: string'],
+      ['custodian.updateCapability req.meta?.kind: string', 'custodian.updateCapability req.meta?.source?: string'],
+    );
+
+    expect(breaking).toEqual(['+ custodian.updateCapability req.meta?.kind: string  (new required request field)']);
+  });
+
+  it('allows a request to become a union when one member is exactly the old request', () => {
+    const before = ['custodian.send req.amount: string', 'custodian.send req.memo?: string', 'custodian.send req.to: string'];
+    const after = [
+      'custodian.send req<amount,memo,to>.amount: string',
+      'custodian.send req<amount,memo,to>.memo?: string',
+      'custodian.send req<amount,memo,to>.to: string',
+      'custodian.send req<memo,rawAmount,to>.memo?: string',
+      'custodian.send req<memo,rawAmount,to>.rawAmount: string',
+      'custodian.send req<memo,rawAmount,to>.to: string',
+    ];
+
+    expect(compareSurface(before, after)).toEqual({ breaking: [], additive: after });
+  });
+
+  it('allows a request to become a union while one of its fields widens', () => {
+    const before = ['custodian.send req.amount: string', 'custodian.send req.chain: string'];
+    const after = [
+      'custodian.send req<amount,chain>.amount: string',
+      'custodian.send req<amount,chain>.chain: "base" | string & {}',
+      'custodian.send req<chain,rawAmount>.chain: "base" | string & {}',
+      'custodian.send req<chain,rawAmount>.rawAmount: string',
+    ];
+
+    expect(compareSurface(before, after).breaking).toEqual([]);
+  });
+
+  it('breaks when a request becomes a union whose members all differ from the old request', () => {
+    const before = ['custodian.send req.amount: string', 'custodian.send req.to: string'];
+    const after = ['custodian.send req<amount,fee,to>.amount: string', 'custodian.send req<amount,fee,to>.fee: string', 'custodian.send req<amount,fee,to>.to: string'];
+
+    expect(compareSurface(before, after).breaking).toEqual(['- custodian.send req.amount: string', '- custodian.send req.to: string']);
+  });
+
+  it('breaks when a response becomes a union, even with the old response as a member', () => {
+    const { breaking } = compareSurface(['custodian.get res.id: string'], ['custodian.get res<id>.id: string', 'custodian.get res<url>.url: string']);
+
+    expect(breaking).toEqual(['- custodian.get res.id: string']);
+  });
+
+  it('allows a request type to widen, such as a string becoming known values plus any string', () => {
+    const chain = (type: string) => [`custodian.getAssets req.chain: ${type}`];
+
+    expect(compareSurface(chain('string'), chain('"base" | "ethereum" | string & {}')).breaking).toEqual([]);
+    expect(compareSurface(chain('"base" | string & {}'), chain('"base" | "ethereum" | string & {}')).breaking).toEqual([]);
+    expect(compareSurface(chain('"base" | "ethereum"'), chain('"base" | "ethereum" | "solana"')).breaking).toEqual([]);
+  });
+
+  it('breaks when a request type narrows', () => {
+    const chain = (type: string) => [`custodian.getAssets req.chain: ${type}`];
+
+    expect(compareSurface(chain('string'), chain('"base" | "ethereum"')).breaking).toEqual(['- custodian.getAssets req.chain: string']);
+    expect(compareSurface(chain('"base" | "ethereum"'), chain('"base"')).breaking).toEqual(['- custodian.getAssets req.chain: "base" | "ethereum"']);
+  });
+
+  it('allows a response type to narrow, but not to widen', () => {
+    const status = (type: string) => [`custodian.getClient res.status: ${type}`];
+
+    expect(compareSurface(status('"active" | "ejected"'), status('"active"')).breaking).toEqual([]);
+    expect(compareSurface(status('"active"'), status('"active" | "ejected"')).breaking).toEqual(['- custodian.getClient res.status: "active"']);
+    expect(compareSurface(status('string'), status('null | string')).breaking).toEqual(['- custodian.getClient res.status: string']);
+  });
+
   it('breaks when a request argument that could be left out becomes required, but not the other way round', () => {
     expect(change(['custodian.listClients(req?)'], ['custodian.listClients(req)']).breaking).toEqual(['- custodian.listClients(req?)']);
     expect(change(['custodian.getClient(req)'], ['custodian.getClient(req?)']).breaking).toEqual([]);

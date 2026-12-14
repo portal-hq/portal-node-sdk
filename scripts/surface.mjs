@@ -30,9 +30,12 @@ const lines = [];
 const PRIMITIVE = ts.TypeFlags.StringLike | ts.TypeFlags.NumberLike | ts.TypeFlags.BooleanLike | ts.TypeFlags.Null | ts.TypeFlags.Undefined | ts.TypeFlags.Any | ts.TypeFlags.Unknown | ts.TypeFlags.Void | ts.TypeFlags.Never | ts.TypeFlags.BigIntLike;
 const leaf = (t) => checker.typeToString(t, undefined, ts.TypeFormatFlags.NoTruncation);
 const propType = (p) => checker.getTypeOfSymbolAtLocation(p, file);
-const isObject = (t) => !(t.flags & PRIMITIVE) && checker.getPropertiesOfType(t).length > 0;
+// `string & {}` (a string that keeps literal autocomplete) is a string, not an object with String's methods.
+const isPrimitive = (t) => t.flags & PRIMITIVE || (t.isIntersection() && t.types.some((m) => m.flags & PRIMITIVE));
+const isObject = (t) => !isPrimitive(t) && checker.getPropertiesOfType(t).length > 0;
 
-// One line per field: `<prefix>.<field>?: <type>`; objects recurse, arrays add `[]`, object unions get a branch per member.
+// One line per field: `<prefix>.<field>?: <type>`; objects recurse, arrays add `[]`, records `[string]`, object unions get a
+// branch per member.
 function walk(t, prefix, stack) {
   if (stack.includes(t) || stack.length > 10) return lines.push(`${prefix}: (recursive)`);
   if (checker.isArrayType(t)) return walk(checker.getTypeArguments(t)[0], `${prefix}[]`, [...stack, t]);
@@ -47,11 +50,14 @@ function walk(t, prefix, stack) {
     const branches = objects.map((o) => [checker.getPropertiesOfType(o).map((p) => p.name).sort().join(','), o]).sort(([a], [b]) => a.localeCompare(b));
     return branches.forEach(([keys, o]) => walk(o, `${prefix}<${keys}>`, [...stack, t]));
   }
-  if (!isObject(t)) return lines.push(`${prefix}: ${leaf(t)}`);
+  // A record (`{ [key: string]: T }`) walks T under `[string]`, so its fields compare one by one.
+  const indexes = t.flags & ts.TypeFlags.Object ? checker.getIndexInfosOfType(t) : [];
+  if (!isObject(t) && !indexes.length) return lines.push(`${prefix}: ${leaf(t)}`);
   for (const p of [...checker.getPropertiesOfType(t)].sort((a, b) => a.name.localeCompare(b.name))) {
     const optional = p.flags & ts.SymbolFlags.Optional ? '?' : '';
     walk(propType(p), `${prefix}.${p.name}${optional}`, [...stack, t]);
   }
+  for (const info of indexes) walk(info.type, `${prefix}[${leaf(info.keyType)}]`, [...stack, t]);
 }
 
 function walkApi(t, name) {
