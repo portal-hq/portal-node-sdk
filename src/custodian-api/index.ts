@@ -29,10 +29,16 @@ export type CustodianApiClient = CustodianApi;
 export function createCustodianApiClient(options: CustodianApiClientOptions): CustodianApiClient {
   const { dangerouslyAllowBrowser, ...config } = options ?? {};
   if (!config.apiKey) throw new TypeError('createCustodianApiClient: `apiKey` is required');
-  if (!dangerouslyAllowBrowser && typeof window !== 'undefined' && typeof document !== 'undefined') {
+  if (!dangerouslyAllowBrowser && isBrowser()) {
     throw new Error(
       'createCustodianApiClient: refusing to run in a browser, where your Portal API Key would be exposed. Call the Custodian API from your server. For browser-like test environments, pass `dangerouslyAllowBrowser: true`.',
     );
   }
   return new CustodianApi(config);
 }
+
+// A page has `window` and `document`; a browser Web Worker has neither but defines `importScripts`, which Node, Bun,
+// Deno and Cloudflare Workers never do.
+const isBrowser = () =>
+  (typeof window !== 'undefined' && typeof document !== 'undefined') ||
+  typeof (globalThis as { importScripts?: unknown }).importScripts === 'function';

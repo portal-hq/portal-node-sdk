@@ -4,7 +4,7 @@ Server-side SDK for [Portal](https://www.portalhq.io)'s APIs, for backends on No
 
 This release covers the [Custodian API](https://docs.portalhq.io): create and manage clients, build transactions, manage gas sponsorship, webhooks and audit events. The Enclave MPC API and Client API follow in later releases.
 
-The SDK holds your Portal API Key, so run it on your server only. It refuses to start in a browser.
+The SDK holds your Portal API Key, so run it on your server only. It refuses to start in a browser, including in a Web Worker.
 
 ## Install
 

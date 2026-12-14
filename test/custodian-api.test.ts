@@ -104,6 +104,12 @@ describe('createCustodianApiClient', () => {
     expect(() => createCustodianApiClient({ apiKey })).toThrow(/server/);
   });
 
+  it('refuses to start in a browser Web Worker, which has no window or document', () => {
+    vi.stubGlobal('importScripts', () => {});
+
+    expect(() => createCustodianApiClient({ apiKey })).toThrow(/server/);
+  });
+
   it('starts in a browser-like environment when dangerouslyAllowBrowser is set', async () => {
     vi.stubGlobal('window', {});
     vi.stubGlobal('document', {});
