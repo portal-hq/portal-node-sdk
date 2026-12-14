@@ -39,6 +39,11 @@ const doc = (op, pad) => {
   return [`${pad}/**`, ...text.map((l) => `${pad} * ${(l ?? '').replaceAll('*/', '*\\/')}`.trimEnd()), `${pad} */`].join('\n');
 };
 
+// `chain` path parameters list their supported chains in the description (`- \`ethereum\` (\`eip155:1\`)`). They become a
+// `Chain` union for autocomplete, plus `(string & {})` so chains added later still compile.
+const chains = new Set();
+let usesChain = false;
+
 const types = [];
 const tree = {}; // SDK name segments -> leaf
 const problems = [];
@@ -94,7 +99,13 @@ for (const [urlPath, item] of Object.entries(spec.paths)) {
     const headerType = Object.keys(headers).length
       ? ` & { ${Object.entries(headers).map(([k, h]) => `${k}?: NonNullable<${Op}['parameters']['header']>['${h}']`).join('; ')} }`
       : '';
-    const reqParts = [`PathParams<${Op}>`, `QueryParams<${Op}>`, body === 'flat' ? `FlatBody<${Op}>` : body === 'key' ? `KeyBody<${Op}>` : null].filter(Boolean);
+    const chainParam = params.find((p) => p.in === 'path' && p.name === 'chain');
+    if (chainParam) {
+      usesChain = true;
+      for (const [, name, id] of (chainParam.description ?? '').matchAll(/^- `([^`]+)` \(`([^`]+)`\)/gm)) chains.add(name).add(id);
+    }
+    const pathType = chainParam ? `Omit<PathParams<${Op}>, 'chain'> & { chain: Chain }` : `PathParams<${Op}>`;
+    const reqParts = [pathType, `QueryParams<${Op}>`, body === 'flat' ? `FlatBody<${Op}>` : body === 'key' ? `KeyBody<${Op}>` : null].filter(Boolean);
     types.push(`export type ${typeBase}Params = Req<${reqParts.join(' & ')}${headerType}>;`);
     types.push(`export type ${typeBase}Result = Res<${Op}>;`);
 
@@ -118,13 +129,15 @@ for (const [key, entry] of Object.entries(names)) {
   const what = typeof entry === 'string' ? entry : `skipped: ${entry?.skip}`;
   problems.push(`${key} (${what}) is in the name map but not in the spec: removed, or its path or method changed`);
 }
+if (usesChain && !chains.size) problems.push('no supported chains found in the `chain` parameter description');
 if (problems.length) {
   console.error(`${api}: generation stopped\n${problems.map((p) => `  - ${p}`).join('\n')}`);
   process.exit(1);
 }
 
 const schemaNames = Object.keys(spec.components?.schemas ?? {}).filter((n) => used.has(n));
-const clash = types.map((t) => t.split(' ')[2]).filter((n) => schemaNames.includes(n));
+const chainType = usesChain ? [`/** A chain's friendly name or CAIP-2 ID. Any other string is accepted too. */\nexport type Chain = ${[...chains].map((c) => JSON.stringify(c)).join(' | ')} | (string & {});`] : [];
+const clash = [...types, ...chainType].map((t) => t.split('\n').at(-1).split(' ')[2]).filter((n) => schemaNames.includes(n));
 if (clash.length) {
   console.error(`${api}: generation stopped\n  - operation types clash with schema names: ${clash.join(', ')}`);
   process.exit(1);
@@ -166,7 +179,7 @@ import type { FlatBody, KeyBody, PathParams, QueryParams, Req, Res } from '../..
 
 ${schemaNames.map((n) => `export type ${n} = components['schemas']['${n}'];`).join('\n')}
 
-${types.join('\n')}
+${[...chainType, ...types].join('\n')}
 
 export class ${className} {
   readonly #config: ApiConfig;

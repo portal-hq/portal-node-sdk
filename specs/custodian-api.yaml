@@ -35,8 +35,6 @@ tags:
     description: Manage backup shares and wallet ejection
   - name: Delegations
     description: Manage token delegations and delegated transfers
-  - name: Session Keys
-    description: Build and send EIP-7702 session key user operations
   - name: Informational Webhooks
     description: Manage informational webhooks, external addresses, and resend failed events
   - name: Gas Sponsorship
@@ -142,6 +140,7 @@ paths:
                       - createdAt: "2024-04-16T21:15:45.144Z"
                         curve: "SECP256K1"
                         id: "wallet1Id"
+                        ejectableUntil: null
                         backupSharePairs:
                           - backupMethod: "PASSWORD"
                             createdAt: "2024-04-16T21:16:48.723Z"
@@ -208,6 +207,7 @@ paths:
                   - createdAt: "2024-04-16T21:15:45.144Z"
                     curve: "SECP256K1"
                     id: "wallet1Id"
+                    ejectableUntil: null
                     backupSharePairs:
                       - backupMethod: "PASSWORD"
                         createdAt: "2024-04-16T21:16:48.723Z"
@@ -306,18 +306,6 @@ paths:
         - Clients
       parameters:
         - $ref: "#/components/parameters/clientId"
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                isAccountAbstracted:
-                  type: boolean
-                  description: Whether the client uses account abstraction.
-            example:
-              isAccountAbstracted: false
       responses:
         "200":
           description: Session token created successfully
@@ -402,10 +390,19 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/BuildTransactionRequest"
-            example:
-              to: "0xdFd8302f44727A6348F702fF7B594f127dE3A902"
-              token: "USDC"
-              amount: "0.01"
+            examples:
+              amount:
+                summary: Amount in the token's primary denomination
+                value:
+                  to: "0xdFd8302f44727A6348F702fF7B594f127dE3A902"
+                  token: "USDC"
+                  amount: "0.01"
+              rawAmount:
+                summary: Amount in base units
+                value:
+                  to: "0xdFd8302f44727A6348F702fF7B594f127dE3A902"
+                  token: "USDC"
+                  rawAmount: "10000"
       responses:
         "200":
           description: |
@@ -414,10 +411,7 @@ paths:
           content:
             application/json:
               schema:
-                oneOf:
-                  - $ref: "#/components/schemas/Eip155TransactionResult"
-                  - $ref: "#/components/schemas/SolanaTransactionResult"
-                  - $ref: "#/components/schemas/BitcoinTransactionResult"
+                $ref: "#/components/schemas/BuildTransactionResponse"
               examples:
                 eip155:
                   summary: EIP-155 (Ethereum, Polygon, Base, etc.)
@@ -439,6 +433,8 @@ paths:
                       amount: "0.01"
                       mintAddress: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
                       lastValidBlockHeight: "259030944"
+                      fees: []
+                      totalFeeRawAmount: "0"
                 bitcoin:
                   summary: Bitcoin
                   value:
@@ -463,6 +459,8 @@ paths:
             Bad request - invalid parameters. Common causes include:
             - Invalid destination address format
             - Amount must be greater than zero
+            - Both or neither of `amount` and `rawAmount` provided
+            - `rawAmount` is not a positive integer string
             - Unsupported chain
             - Token not supported on the specified chain
           content:
@@ -504,9 +502,7 @@ paths:
         content:
           application/json:
             schema:
-              oneOf:
-                - $ref: "#/components/schemas/EvaluateTransactionEip155Request"
-                - $ref: "#/components/schemas/EvaluateTransactionSolanaRequest"
+              $ref: "#/components/schemas/EvaluateTransactionRequest"
             examples:
               evm:
                 summary: EVM transaction evaluation
@@ -661,6 +657,11 @@ paths:
                     name: "Cosmic Kitties"
                     description: "A collection of 10,000 unique space-faring felines."
                     imageUrl: "https://example.com/images/cosmic-kitties-logo.png"
+                  lastSale: null
+                  rarity:
+                    rank: null
+                    score: null
+                  floorPrice: null
         "400":
           description: Bad request
           content:
@@ -961,9 +962,7 @@ paths:
           content:
             application/json:
               schema:
-                oneOf:
-                  - $ref: "#/components/schemas/DelegationTransferEvmResponse"
-                  - $ref: "#/components/schemas/DelegationTransferSolanaResponse"
+                $ref: "#/components/schemas/DelegationTransferResponse"
               examples:
                 evm:
                   summary: EVM delegation transfer
@@ -1013,132 +1012,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
-  # ── Session Keys ───────────────────────────────────────────────────────────
-
-  /custodians/me/clients/{clientId}/chains/{chain}/session-keys/build-user-operation:
-    post:
-      operationId: custodianBuildSessionKeyUserOperation
-      summary: Build a session key user operation
-      description: |
-        Builds an unsigned EIP-4337 user operation that can be executed using a registered
-        session key. The operation targets a specific contract address with optional calldata.
-      tags:
-        - Session Keys
-      parameters:
-        - $ref: "#/components/parameters/clientId"
-        - $ref: "#/components/parameters/chain"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/BuildSessionKeyUserOperationRequest"
-            example:
-              sessionKeyAddress: "0xabc123..."
-              to: "0xdef456..."
-              value: "0"
-              data: "0xa9059cbb..."
-      responses:
-        "200":
-          description: User operation built successfully
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/BuildSessionKeyUserOperationResponse"
-              example:
-                data:
-                  userOperation:
-                    sender: "0x1234..."
-                    nonce: "0x1"
-                    initCode: "0x"
-                    callData: "0x..."
-                    callGasLimit: "0x5208"
-                    verificationGasLimit: "0x10000"
-                    preVerificationGas: "0x5208"
-                    maxFeePerGas: "0x3b9aca00"
-                    maxPriorityFeePerGas: "0x3b9aca00"
-                    paymasterAndData: "0x"
-                    signature: "0x"
-                  userOpHash: "0xabcdef..."
-                  permissionIndex: 0
-                  entryPoint: "0x5FF137D4b0FDCD49DcA30c7CF57E578a026d2789"
-                metadata:
-                  chainId: "eip155:11155111"
-                  eoaAddress: "0x1234..."
-                  sessionKeyValidatorAddress: "0x8Df2bf61F849676f00C6883743E077d391da1dDA"
-        "400":
-          description: Bad request
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        "401":
-          description: Unauthorized - invalid or missing authentication token
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-
-  /custodians/me/clients/{clientId}/chains/{chain}/session-keys/send-user-operation:
-    post:
-      operationId: custodianSendSessionKeyUserOperation
-      summary: Send a session key user operation
-      description: |
-        Submits a signed EIP-4337 user operation that was built using the build endpoint.
-        The operation must be signed by the session key.
-      tags:
-        - Session Keys
-      parameters:
-        - $ref: "#/components/parameters/clientId"
-        - $ref: "#/components/parameters/chain"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/SendSessionKeyUserOperationRequest"
-            example:
-              sessionKeyAddress: "0xabc123..."
-              userOperation:
-                sender: "0x1234..."
-                nonce: "0x1"
-                initCode: "0x"
-                callData: "0x..."
-                callGasLimit: "0x5208"
-                verificationGasLimit: "0x10000"
-                preVerificationGas: "0x5208"
-                maxFeePerGas: "0x3b9aca00"
-                maxPriorityFeePerGas: "0x3b9aca00"
-                paymasterAndData: "0x"
-                signature: "0x"
-              userOpHashSignature: "0xsignature..."
-              permissionIndex: 0
-      responses:
-        "200":
-          description: User operation submitted successfully
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/SendSessionKeyUserOperationResponse"
-              example:
-                data:
-                  userOperationHash: "0xabcdef..."
-                  transactionHash: null
-                metadata:
-                  chainId: "eip155:11155111"
-        "400":
-          description: Bad request
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        "401":
-          description: Unauthorized - invalid or missing authentication token
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-
   # ── Informational Webhooks ─────────────────────────────────────────────────────────
 
   /custodians/me/alerts/webhooks:
@@ -1160,6 +1033,8 @@ paths:
                 data:
                   - autoAddNewAddresses: true
                     createdAt: "2024-12-19T19:05:04.707Z"
+                    disabledAt: null
+                    disabledReason: null
                     events:
                       - "EIP_155_TX_V1"
                     id: "cm4voycw2001f68veade3tr0i"
@@ -1281,6 +1156,8 @@ paths:
                     status: "DELIVERED"
                     sentAt: "2025-01-20T10:30:00.000Z"
                     attempts: 1
+                    isTest: false
+                    responseCode: 200
                     createdAt: "2025-01-20T10:29:58.000Z"
                   - id: "cm5xyz987wvu654tsr321qpo0"
                     type: "EIP_155_TX_V1"
@@ -1296,6 +1173,8 @@ paths:
                     status: "FAILED"
                     sentAt: "2025-01-20T11:05:12.000Z"
                     attempts: 10
+                    isTest: false
+                    responseCode: 500
                     createdAt: "2025-01-20T11:00:00.000Z"
                 metadata:
                   alertWebhook:
@@ -1817,37 +1696,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  chainId:
-                    type: string
-                    description: CAIP-2 chain ID of the gas sponsor.
-                  toppedOff:
-                    type: boolean
-                    description: Whether a funding transfer was sent. False on a no-op.
-                  amount:
-                    type: string
-                    nullable: true
-                    description: SOL transferred. Null on a no-op.
-                  txHash:
-                    type: string
-                    nullable: true
-                    description: Solana transaction hash. Null on a no-op.
-                  balance:
-                    type: string
-                    description: Gas sponsor balance in SOL after the call.
-                  balanceInBaseUnits:
-                    type: string
-                    description: Gas sponsor balance in lamports.
-                  reason:
-                    type: string
-                    enum:
-                      - already_at_allowance
-                      - no_allowance_set
-                      - recently_funded
-                    description: >-
-                      Why the call was a no-op. Present only when `toppedOff` is
-                      false; omitted when a transfer was sent.
+                $ref: "#/components/schemas/GasSponsorTopOffResponse"
               example:
                 chainId: "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1"
                 toppedOff: true
@@ -1970,6 +1819,14 @@ paths:
                   sentAt: "2024-09-06T20:30:24.000Z"
                   transactionHash: "0x229c1cc8ed898fae917e0ed90af94c624015e53a790eda1a7d30b1ca2ffd916c"
                   blockNumber: "6645168"
+                  fee:
+                    amount: "0.000052"
+                    decimals: 18
+                    rawAmount: "52000000000000"
+                    tokenSymbol: "ETH"
+                  nftTokenId: null
+                  triggeredBy: "0xf428e1f82f18de15ef2861a4bdde42e755998ece"
+                  userOperationHash: null
         "400":
           description: Bad request
           content:
@@ -2022,6 +1879,23 @@ paths:
                   tokenSymbol: "USDC"
                   assetType: "NON_NATIVE_TOKEN"
                   direction: "OUTBOUND"
+                  metadata:
+                    confirmed: true
+                    rawAmount: "1000"
+                    tokenDecimals: "6"
+                    tokenAddress: "0x1c7d4b196cb0c7b01d743fbc6116a902379c7238"
+                    tokenName: "USDC"
+                    sentAt: "2024-09-06T20:30:24.000Z"
+                    transactionHash: "0x229c1cc8ed898fae917e0ed90af94c624015e53a790eda1a7d30b1ca2ffd916c"
+                    blockNumber: "6645168"
+                    fee:
+                      amount: "0.000052"
+                      decimals: 18
+                      rawAmount: "52000000000000"
+                      tokenSymbol: "ETH"
+                    nftTokenId: null
+                    triggeredBy: "0xf428e1f82f18de15ef2861a4bdde42e755998ece"
+                    userOperationHash: null
         "400":
           description: Bad request
           content:
@@ -2074,7 +1948,7 @@ paths:
 
   # ── Due Webhooks ───────────────────────────────────────────────────────────
 
-  /custodians/me/integrations/due/webhooks/events:
+  /custodians/me/integrations/due/webhook-endpoints/events:
     get:
       operationId: listDueWebhookEventTypes
       summary: List webhook event types
@@ -2095,7 +1969,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
-  /custodians/me/integrations/due/webhooks:
+  /custodians/me/integrations/due/webhook-endpoints:
     get:
       operationId: listDueWebhookEndpoints
       summary: List webhook endpoints
@@ -2156,7 +2030,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
-  /custodians/me/integrations/due/webhooks/{webhookId}/events:
+  /custodians/me/integrations/due/webhook-endpoints/{webhookId}/events:
     get:
       operationId: listDueWebhookEndpointEvents
       summary: List webhook deliveries
@@ -2187,7 +2061,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
-  /custodians/me/integrations/due/webhooks/{webhookId}/events/{eventId}/retry:
+  /custodians/me/integrations/due/webhook-endpoints/{webhookId}/events/{eventId}/retry:
     post:
       operationId: retryDueWebhookEvent
       summary: Retry webhook delivery
@@ -2219,7 +2093,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
-  /custodians/me/integrations/due/webhooks/{webhookId}:
+  /custodians/me/integrations/due/webhook-endpoints/{webhookId}:
     post:
       operationId: updateDueWebhookEndpoint
       summary: Update webhook endpoint
@@ -2562,10 +2436,21 @@ components:
   schemas:
     ErrorResponse:
       type: object
+      required:
+        - error
       properties:
         error:
           type: string
           description: Error message describing what went wrong
+        id:
+          type: string
+          description: |
+            Stable identifier for the error, in uppercase (for example `IP_NOT_ALLOWED`).
+            Present only on some errors. Branch on `id`, not on the `error` message.
+        details:
+          type: object
+          additionalProperties: true
+          description: Extra context for the error. Present only on some errors.
 
     # ── Clients schemas ────────────────────────────────────────────────────
 
@@ -2578,6 +2463,11 @@ components:
 
     CreateClientResponse:
       type: object
+      required:
+        - id
+        - clientApiKey
+        - clientSessionToken
+        - isAccountAbstracted
       properties:
         id:
           type: string
@@ -2612,6 +2502,9 @@ components:
 
     UpdateClientCapabilityResponse:
       type: object
+      required:
+        - disabledCapabilities
+        - id
       properties:
         disabledCapabilities:
           type: array
@@ -2624,6 +2517,16 @@ components:
 
     ClientDetails:
       type: object
+      required:
+        - createdAt
+        - custodian
+        - disabledCapabilities
+        - ejectedAt
+        - environment
+        - id
+        - isAccountAbstracted
+        - metadata
+        - wallets
       properties:
         createdAt:
           type: string
@@ -2631,6 +2534,9 @@ components:
           description: When the client was created
         custodian:
           type: object
+          required:
+            - id
+            - name
           properties:
             id:
               type: string
@@ -2642,12 +2548,16 @@ components:
           items:
             $ref: "#/components/schemas/ClientCapability"
         ejectedAt:
-          type: string
+          type:
+            - string
+            - "null"
           format: date-time
-          nullable: true
           description: When the client was ejected, or null
         environment:
           type: object
+          required:
+            - id
+            - name
           properties:
             id:
               type: string
@@ -2662,12 +2572,17 @@ components:
           description: Whether the client uses account abstraction
         metadata:
           type: object
+          required:
+            - namespaces
           properties:
             namespaces:
               type: object
               description: Chain-keyed map of wallet addresses and metadata.
               additionalProperties:
                 type: object
+                required:
+                  - address
+                  - curve
                 properties:
                   address:
                     type: string
@@ -2681,6 +2596,14 @@ components:
 
     Wallet:
       type: object
+      required:
+        - createdAt
+        - curve
+        - id
+        - ejectableUntil
+        - publicKey
+        - backupSharePairs
+        - signingSharePairs
       properties:
         createdAt:
           type: string
@@ -2691,12 +2614,14 @@ components:
         id:
           type: string
         ejectableUntil:
-          type: string
+          type:
+            - string
+            - "null"
           format: date-time
-          nullable: true
         publicKey:
-          type: string
-          nullable: true
+          type:
+            - string
+            - "null"
           description: JSON-stringified public key
         backupSharePairs:
           type: array
@@ -2709,6 +2634,11 @@ components:
 
     BackupSharePair:
       type: object
+      required:
+        - backupMethod
+        - createdAt
+        - id
+        - status
       properties:
         backupMethod:
           type: string
@@ -2724,6 +2654,10 @@ components:
 
     SigningSharePair:
       type: object
+      required:
+        - createdAt
+        - id
+        - status
       properties:
         createdAt:
           type: string
@@ -2736,6 +2670,9 @@ components:
 
     ClientListResponse:
       type: object
+      required:
+        - results
+        - metadata
       properties:
         results:
           type: array
@@ -2743,10 +2680,15 @@ components:
             $ref: "#/components/schemas/ClientDetails"
         metadata:
           type: object
+          required:
+            - cursor
+            - take
+            - total
           properties:
             cursor:
-              type: string
-              nullable: true
+              type:
+                - string
+                - "null"
               description: Cursor for the next page
             take:
               type: integer
@@ -2757,6 +2699,10 @@ components:
 
     CreateSessionResponse:
       type: object
+      required:
+        - id
+        - clientSessionToken
+        - isAccountAbstracted
       properties:
         id:
           type: string
@@ -2769,6 +2715,9 @@ components:
 
     WebOtpResponse:
       type: object
+      required:
+        - id
+        - otp
       properties:
         id:
           type: string
@@ -2781,10 +2730,42 @@ components:
 
     BuildTransactionRequest:
       type: object
+      description: |
+        Exactly one of `amount` or `rawAmount` must be provided. They are
+        mutually exclusive: passing both (or neither) returns 400.
       required:
         - to
         - token
-        - amount
+      oneOf:
+        - title: Amount
+          type: object
+          required:
+            - amount
+          properties:
+            amount:
+              type: string
+              description: |
+                The amount to transfer as a string in the token's primary
+                denomination. Must be greater than zero. For example, `"0.01"`
+                is 1 cent of USDC. For Token-2022 mints that display scaled
+                balances (ScaledUiAmount, InterestBearing), pass the displayed
+                figure. Portal converts it to base units with the mint's
+                decimals, then divides by the mint's current multiplier to get
+                the raw units that move on chain. Cannot be combined with
+                `rawAmount`.
+        - title: Raw amount
+          type: object
+          required:
+            - rawAmount
+          properties:
+            rawAmount:
+              type: string
+              description: |
+                The amount to transfer as a positive integer string in the
+                token's base units (wei, lamports, satoshis, sun, stroops). Use
+                instead of `amount` when your ledger is kept in base units: no
+                decimals or multiplier conversion is applied, so the figure
+                moves on chain as given. Cannot be combined with `amount`.
       properties:
         to:
           type: string
@@ -2795,11 +2776,6 @@ components:
             The token symbol (e.g. `USDC`) or contract/mint address. On Tron,
             use `NATIVE` (TRX), `USDT`, or the USDT contract address for that
             network; other TRC-20 tokens are not supported.
-        amount:
-          type: string
-          description: |
-            The amount to transfer in the token's primary denomination.
-            Must be greater than zero.
         skipFeeCollection:
           type: boolean
           description: |
@@ -2807,11 +2783,24 @@ components:
             skip this fee" toggle is enabled. Collectors without the toggle are
             always charged, regardless of this flag.
 
+    BuildTransactionResponse:
+      description: The unsigned transaction. Its shape depends on the chain type.
+      oneOf:
+        - $ref: "#/components/schemas/Eip155TransactionResult"
+        - $ref: "#/components/schemas/SolanaTransactionResult"
+        - $ref: "#/components/schemas/BitcoinTransactionResult"
+
     Eip155TransactionResult:
       type: object
+      required:
+        - transaction
+        - metadata
       properties:
         transaction:
           type: object
+          required:
+            - from
+            - to
           properties:
             from:
               type: string
@@ -2821,6 +2810,9 @@ components:
               type: string
         metadata:
           type: object
+          required:
+            - rawAmount
+            - tokenDecimals
           properties:
             rawAmount:
               type: string
@@ -2833,12 +2825,20 @@ components:
 
     SolanaTransactionResult:
       type: object
+      required:
+        - transaction
+        - metadata
       properties:
         transaction:
           type: string
           description: Base64-encoded Solana transaction
         metadata:
           type: object
+          required:
+            - amount
+            - lastValidBlockHeight
+            - fees
+            - totalFeeRawAmount
           properties:
             amount:
               type: string
@@ -2849,11 +2849,18 @@ components:
             fees:
               type: array
               description: |
-                Fee collector charges applied to this transfer, when the
-                environment has fee collectors configured. See the Fee
+                Fee collector charges applied to this transfer. Empty when the
+                environment has no fee collectors configured. See the Fee
                 collectors resource page.
               items:
                 type: object
+                required:
+                  - address
+                  - amount
+                  - collectorId
+                  - feeType
+                  - feeValue
+                  - name
                 properties:
                   address:
                     type: string
@@ -2880,9 +2887,16 @@ components:
 
     BitcoinTransactionResult:
       type: object
+      required:
+        - transaction
+        - metadata
       properties:
         transaction:
           type: object
+          required:
+            - signatureHashes
+            - rawTxHex
+            - publicKey
           properties:
             signatureHashes:
               type: array
@@ -2894,6 +2908,16 @@ components:
               type: string
         metadata:
           type: object
+          required:
+            - chainId
+            - amount
+            - fromAddress
+            - toAddress
+            - rawAmount
+            - feeInSatoshis
+            - changeInSatoshis
+            - tokenDecimals
+            - tokenSymbol
           properties:
             chainId:
               type: string
@@ -2914,8 +2938,16 @@ components:
             tokenSymbol:
               type: string
 
+    EvaluateTransactionRequest:
+      description: The transaction to evaluate. Its shape depends on the chain type.
+      oneOf:
+        - $ref: "#/components/schemas/EvaluateTransactionEip155Request"
+        - $ref: "#/components/schemas/EvaluateTransactionSolanaRequest"
+
     EvaluateTransactionEip155Request:
       type: object
+      required:
+        - to
       properties:
         to:
           type: string
@@ -2933,6 +2965,8 @@ components:
 
     EvaluateTransactionSolanaRequest:
       type: object
+      required:
+        - transactions
       properties:
         transactions:
           type: array
@@ -2946,6 +2980,8 @@ components:
 
     EvaluateTransactionResponse:
       type: object
+      required:
+        - chain
       properties:
         chain:
           type: string
@@ -2993,9 +3029,19 @@ components:
 
     AssetBalancesResponse:
       type: object
+      required:
+        - nativeBalance
+        - tokenBalances
       properties:
         nativeBalance:
           type: object
+          required:
+            - balance
+            - decimals
+            - name
+            - rawBalance
+            - symbol
+            - metadata
           properties:
             balance:
               type: string
@@ -3018,6 +3064,11 @@ components:
           type: array
           items:
             type: object
+            required:
+              - balance
+              - decimals
+              - rawBalance
+              - metadata
             properties:
               balance:
                 type: string
@@ -3049,6 +3100,18 @@ components:
 
     Nft:
       type: object
+      required:
+        - nftId
+        - name
+        - description
+        - imageUrl
+        - chainId
+        - contractAddress
+        - tokenId
+        - collection
+        - lastSale
+        - rarity
+        - floorPrice
       properties:
         nftId:
           type: string
@@ -3066,6 +3129,10 @@ components:
           type: string
         collection:
           type: object
+          required:
+            - name
+            - description
+            - imageUrl
           properties:
             name:
               type: string
@@ -3074,8 +3141,9 @@ components:
             imageUrl:
               type: string
         lastSale:
-          type: object
-          nullable: true
+          type:
+            - object
+            - "null"
           properties:
             price:
               type: number
@@ -3085,16 +3153,28 @@ components:
               type: string
               format: date-time
         rarity:
-          type: object
-          nullable: true
+          type:
+            - object
+            - "null"
+          required:
+            - rank
+            - score
           properties:
             rank:
-              type: integer
+              type:
+                - integer
+                - "null"
             score:
-              type: number
+              type:
+                - number
+                - "null"
         floorPrice:
-          type: object
-          nullable: true
+          type:
+            - object
+            - "null"
+          required:
+            - price
+            - currency
           properties:
             price:
               type: number
@@ -3123,6 +3203,8 @@ components:
 
     EnableEjectResponse:
       type: object
+      required:
+        - ejectableUntil
       properties:
         ejectableUntil:
           type: string
@@ -3131,10 +3213,14 @@ components:
 
     EjectableBackupSharesResponse:
       type: object
+      required:
+        - encryptedClientBackupShare
+        - custodianBackupShare
       properties:
         encryptedClientBackupShare:
-          type: string
-          nullable: true
+          type:
+            - string
+            - "null"
           description: The encrypted client backup share, or null if not available.
         custodianBackupShare:
           type: string
@@ -3157,9 +3243,22 @@ components:
 
     DelegationStatusResponse:
       type: object
+      required:
+        - data
+        - metadata
       properties:
         data:
           type: object
+          required:
+            - ownerAddress
+            - tokenAccount
+            - tokenMint
+            - balance
+            - balanceRaw
+            - hasDelegate
+            - delegateAddress
+            - delegatedAmount
+            - delegatedAmountRaw
           properties:
             ownerAddress:
               type: string
@@ -3182,7 +3281,9 @@ components:
               type: boolean
               description: Whether the token account has a delegate.
             delegateAddress:
-              type: string
+              type:
+                - string
+                - "null"
               description: The delegate address, if any.
             delegatedAmount:
               type: string
@@ -3192,6 +3293,8 @@ components:
               description: Raw delegated amount.
         metadata:
           type: object
+          required:
+            - chainId
           properties:
             chainId:
               type: string
@@ -3199,6 +3302,13 @@ components:
 
     DelegationsResponse:
       type: object
+      required:
+        - chainId
+        - token
+        - tokenAddress
+        - balance
+        - balanceRaw
+        - delegations
       properties:
         chainId:
           type: string
@@ -3217,6 +3327,10 @@ components:
           type: array
           items:
             type: object
+            required:
+              - address
+              - delegateAmount
+              - delegateAmountRaw
             properties:
               address:
                 type: string
@@ -3242,13 +3356,26 @@ components:
           type: string
           description: The amount to transfer in the token's primary denomination.
 
+    DelegationTransferResponse:
+      description: The unsigned delegated transfer. Its shape depends on the chain type.
+      oneOf:
+        - $ref: "#/components/schemas/DelegationTransferEvmResponse"
+        - $ref: "#/components/schemas/DelegationTransferSolanaResponse"
+
     DelegationTransferEvmResponse:
       type: object
+      required:
+        - transactions
+        - metadata
       properties:
         transactions:
           type: array
           items:
             type: object
+            required:
+              - from
+              - to
+              - data
             properties:
               from:
                 type: string
@@ -3260,6 +3387,16 @@ components:
                 type: string
         metadata:
           type: object
+          required:
+            - amount
+            - amountRaw
+            - chainId
+            - delegateAddress
+            - ownerAddress
+            - recipientAddress
+            - tokenAddress
+            - tokenSymbol
+            - tokenDecimals
           properties:
             amount:
               type: string
@@ -3282,6 +3419,9 @@ components:
 
     DelegationTransferSolanaResponse:
       type: object
+      required:
+        - encodedTransactions
+        - metadata
       properties:
         encodedTransactions:
           type: array
@@ -3289,6 +3429,18 @@ components:
             type: string
         metadata:
           type: object
+          required:
+            - amount
+            - amountRaw
+            - chainId
+            - delegateAddress
+            - lastValidBlockHeight
+            - needsRecipientTokenAccount
+            - ownerAddress
+            - recipientAddress
+            - tokenAddress
+            - tokenSymbol
+            - tokenDecimals
           properties:
             amount:
               type: string
@@ -3313,125 +3465,19 @@ components:
             tokenDecimals:
               type: integer
 
-    # ── Session Keys schemas ───────────────────────────────────────────────
-
-    UserOperationV06:
-      type: object
-      properties:
-        sender:
-          type: string
-        nonce:
-          type: string
-        initCode:
-          type: string
-        callData:
-          type: string
-        callGasLimit:
-          type: string
-        verificationGasLimit:
-          type: string
-        preVerificationGas:
-          type: string
-        maxFeePerGas:
-          type: string
-        maxPriorityFeePerGas:
-          type: string
-        paymasterAndData:
-          type: string
-        signature:
-          type: string
-
-    BuildSessionKeyUserOperationRequest:
-      type: object
-      required:
-        - sessionKeyAddress
-        - to
-      properties:
-        sessionKeyAddress:
-          type: string
-          description: Address of the registered session key.
-        to:
-          type: string
-          description: Target contract/address for the inner call.
-        value:
-          type: string
-          description: Wei value to send (decimal string, default '0').
-        data:
-          type: string
-          description: Hex-encoded calldata for the inner call.
-
-    BuildSessionKeyUserOperationResponse:
-      type: object
-      properties:
-        data:
-          type: object
-          properties:
-            userOperation:
-              $ref: "#/components/schemas/UserOperationV06"
-            userOpHash:
-              type: string
-              description: Hash of the user operation to be signed.
-            permissionIndex:
-              type: integer
-              description: Permission index for the session key.
-            entryPoint:
-              type: string
-              description: The EIP-4337 EntryPoint contract address.
-        metadata:
-          type: object
-          properties:
-            chainId:
-              type: string
-              description: CAIP-2 chain ID.
-            eoaAddress:
-              type: string
-              description: The client's EOA address.
-            sessionKeyValidatorAddress:
-              type: string
-              description: The session key validator contract address.
-
-    SendSessionKeyUserOperationRequest:
-      type: object
-      required:
-        - sessionKeyAddress
-        - userOperation
-        - userOpHashSignature
-        - permissionIndex
-      properties:
-        sessionKeyAddress:
-          type: string
-          description: Address of the session key that signed.
-        userOperation:
-          $ref: "#/components/schemas/UserOperationV06"
-        userOpHashSignature:
-          type: string
-          description: 65-byte ECDSA signature of the userOpHash.
-        permissionIndex:
-          type: integer
-          description: Permission index from the build endpoint.
-
-    SendSessionKeyUserOperationResponse:
-      type: object
-      properties:
-        data:
-          type: object
-          properties:
-            userOperationHash:
-              type: string
-            transactionHash:
-              type: string
-              nullable: true
-        metadata:
-          type: object
-          properties:
-            chainId:
-              type: string
-              description: CAIP-2 chain ID.
-
     # ── Informational Webhooks schemas ─────────────────────────────────────────────
 
     AlertWebhook:
       type: object
+      required:
+        - autoAddNewAddresses
+        - createdAt
+        - disabledAt
+        - disabledReason
+        - events
+        - id
+        - updatedAt
+        - url
       properties:
         autoAddNewAddresses:
           type: boolean
@@ -3439,13 +3485,15 @@ components:
           type: string
           format: date-time
         disabledAt:
-          type: string
+          type:
+            - string
+            - "null"
           format: date-time
-          nullable: true
           description: When Portal turned off the webhook. `null` while it's on.
         disabledReason:
-          type: string
-          nullable: true
+          type:
+            - string
+            - "null"
           description: Why Portal turned off the webhook, for example `TUNNEL_DOMAIN_DELIVERY_FAILURES`. `null` while it's on.
         events:
           type: array
@@ -3461,6 +3509,8 @@ components:
 
     AlertWebhookListResponse:
       type: object
+      required:
+        - data
       properties:
         data:
           type: array
@@ -3469,23 +3519,45 @@ components:
 
     AlertWebhookEvent:
       type: object
+      required:
+        - blockNumber
+        - chainId
+        - confirmed
+        - createdAt
+        - deliveryStatus
+        - errorMessage
+        - id
+        - retries
+        - transactionHashes
+        - type
+        - updatedAt
       properties:
         blockNumber:
-          type: integer
+          type:
+            - integer
+            - "null"
         chainId:
-          type: string
+          type:
+            - string
+            - "null"
         confirmed:
-          type: integer
-          nullable: true
+          type:
+            - integer
+            - "null"
         createdAt:
-          type: string
+          type:
+            - string
+            - "null"
           format: date-time
         deliveryStatus:
-          type: string
-          enum: [success, failed, pending]
+          type:
+            - string
+            - "null"
+          enum: [success, failed, pending, null]
         errorMessage:
-          type: string
-          nullable: true
+          type:
+            - string
+            - "null"
         id:
           type: string
         retries:
@@ -3497,11 +3569,16 @@ components:
         type:
           type: string
         updatedAt:
-          type: string
+          type:
+            - string
+            - "null"
           format: date-time
 
     AlertWebhookEventsResponse:
       type: object
+      required:
+        - data
+        - metadata
       properties:
         data:
           type: array
@@ -3509,17 +3586,24 @@ components:
             $ref: "#/components/schemas/AlertWebhookEvent"
         metadata:
           type: object
+          required:
+            - alertWebhook
+            - limit
           properties:
             alertWebhook:
               type: object
+              required:
+                - id
+                - url
               properties:
                 id:
                   type: string
                 url:
                   type: string
             cursor:
-              type: string
-              nullable: true
+              type:
+                - string
+                - "null"
             limit:
               type: integer
             total:
@@ -3538,9 +3622,14 @@ components:
 
     ReplayFailedEventsResponse:
       type: object
+      required:
+        - data
       properties:
         data:
           type: object
+          required:
+            - replaying
+            - failed
           properties:
             replaying:
               type: array
@@ -3555,6 +3644,16 @@ components:
 
     AlertWebhookDeliveryEvent:
       type: object
+      required:
+        - id
+        - type
+        - event
+        - status
+        - sentAt
+        - attempts
+        - isTest
+        - responseCode
+        - createdAt
       properties:
         id:
           type: string
@@ -3590,9 +3689,10 @@ components:
             - `REPLAYING` — a manual retry is currently in flight.
           enum: [PENDING, DELIVERED, FAILED, REPLAYING]
         sentAt:
-          type: string
+          type:
+            - string
+            - "null"
           format: date-time
-          nullable: true
           description: Timestamp of the most recent delivery attempt. `null` if no attempt has been made yet.
         attempts:
           type: integer
@@ -3602,8 +3702,9 @@ components:
           type: boolean
           description: Whether this is a test event sent from the Portal Admin Dashboard.
         responseCode:
-          type: integer
-          nullable: true
+          type:
+            - integer
+            - "null"
           description: The HTTP status code your server returned on the latest attempt. `null` if your server didn't respond.
         createdAt:
           type: string
@@ -3611,6 +3712,9 @@ components:
 
     AlertWebhookDeliveryEventsResponse:
       type: object
+      required:
+        - results
+        - metadata
       properties:
         results:
           type: array
@@ -3618,17 +3722,26 @@ components:
             $ref: "#/components/schemas/AlertWebhookDeliveryEvent"
         metadata:
           type: object
+          required:
+            - alertWebhook
+            - cursor
+            - take
+            - hasMore
           properties:
             alertWebhook:
               type: object
+              required:
+                - id
+                - url
               properties:
                 id:
                   type: string
                 url:
                   type: string
             cursor:
-              type: string
-              nullable: true
+              type:
+                - string
+                - "null"
               description: ID of the last delivery event in this page. Pass as `cursor` on the next request to fetch the following page. `null` when there are no more results.
             take:
               type: integer
@@ -3639,6 +3752,12 @@ components:
 
     ExternalAddress:
       type: object
+      required:
+        - id
+        - address
+        - namespace
+        - createdAt
+        - updatedAt
       properties:
         id:
           type: string
@@ -3647,7 +3766,7 @@ components:
           description: The blockchain address being monitored.
         namespace:
           type: string
-          enum: [eip155, solana]
+          enum: [EIP155, SOLANA]
           description: The blockchain namespace of the address.
         createdAt:
           type: string
@@ -3658,6 +3777,8 @@ components:
 
     ExternalAddressListResponse:
       type: object
+      required:
+        - data
       properties:
         data:
           type: array
@@ -3683,12 +3804,16 @@ components:
 
     ExternalAddressResponse:
       type: object
+      required:
+        - data
       properties:
         data:
           $ref: "#/components/schemas/ExternalAddress"
 
     DeleteExternalAddressResponse:
       type: object
+      required:
+        - success
       properties:
         success:
           type: boolean
@@ -3697,11 +3822,19 @@ components:
 
     GasSponsorChainResponse:
       type: object
+      required:
+        - chainId
+        - currentPeriod
       properties:
         chainId:
           type: string
         currentPeriod:
           type: object
+          required:
+            - gasAllowanceLimit
+            - gasUsage
+            - transactionCount
+            - endsAt
           properties:
             gasAllowanceLimit:
               type: string
@@ -3716,27 +3849,34 @@ components:
               type: string
               format: date-time
         gasSponsor:
-          nullable: true
           description: |
             Only present on Solana entries. `null` when no gas sponsor has
             been configured for that chain yet. The `balance` and
             `balanceInBaseUnits` fields are `null` when the RPC balance
             lookup fails (the sponsor address is still returned).
-          type: object
+          type:
+            - object
+            - "null"
+          required:
+            - address
+            - balance
+            - balanceInBaseUnits
           properties:
             address:
               type: string
               description: The gas sponsor's on-chain address.
             balance:
-              type: string
-              nullable: true
+              type:
+                - string
+                - "null"
               description: |
                 Human-readable native-token balance (e.g. SOL on Solana),
                 formatted from `balanceInBaseUnits` using the chain's
                 decimal precision.
             balanceInBaseUnits:
-              type: string
-              nullable: true
+              type:
+                - string
+                - "null"
               description: |
                 Stringified integer balance in the chain's base units
                 (lamports on Solana).
@@ -3745,6 +3885,48 @@ components:
       type: array
       items:
         $ref: "#/components/schemas/GasSponsorChainResponse"
+
+    GasSponsorTopOffResponse:
+      type: object
+      required:
+        - chainId
+        - toppedOff
+        - amount
+        - txHash
+        - balance
+        - balanceInBaseUnits
+      properties:
+        chainId:
+          type: string
+          description: CAIP-2 chain ID of the gas sponsor.
+        toppedOff:
+          type: boolean
+          description: Whether a funding transfer was sent. False on a no-op.
+        amount:
+          type:
+            - string
+            - "null"
+          description: SOL transferred. Null on a no-op.
+        txHash:
+          type:
+            - string
+            - "null"
+          description: Solana transaction hash. Null on a no-op.
+        balance:
+          type: string
+          description: Gas sponsor balance in SOL after the call.
+        balanceInBaseUnits:
+          type: string
+          description: Gas sponsor balance in lamports.
+        reason:
+          type: string
+          enum:
+            - already_at_allowance
+            - no_allowance_set
+            - recently_funded
+          description: >-
+            Why the call was a no-op. Present only when `toppedOff` is
+            false; omitted when a transfer was sent.
 
     UpdateGasSponsorRequest:
       type: object
@@ -3757,6 +3939,11 @@ components:
 
     GasUsageResponse:
       type: object
+      required:
+        - chainId
+        - usageData
+        - totalUsage
+        - totalTxsSponsored
       properties:
         address:
           type: string
@@ -3767,6 +3954,11 @@ components:
           type: array
           items:
             type: object
+            required:
+              - month
+              - year
+              - usage
+              - txCount
             properties:
               month:
                 type: string
@@ -3798,9 +3990,21 @@ components:
 
     FormattedAlertResponse:
       type: object
+      required:
+        - chainName
+        - chainId
+        - from
+        - to
+        - amount
+        - tokenSymbol
+        - assetType
+        - direction
+        - metadata
       properties:
         chainName:
-          type: string
+          type:
+            - string
+            - "null"
         chainId:
           type: string
         from:
@@ -3817,6 +4021,19 @@ components:
           type: string
         metadata:
           type: object
+          required:
+            - confirmed
+            - rawAmount
+            - tokenDecimals
+            - tokenAddress
+            - tokenName
+            - sentAt
+            - transactionHash
+            - blockNumber
+            - fee
+            - nftTokenId
+            - triggeredBy
+            - userOperationHash
           properties:
             confirmed:
               type: boolean
@@ -3825,18 +4042,29 @@ components:
             tokenDecimals:
               type: string
             tokenAddress:
-              type: string
+              type:
+                - string
+                - "null"
             tokenName:
               type: string
             sentAt:
               type: string
               format: date-time
             transactionHash:
-              type: string
+              type:
+                - string
+                - "null"
             blockNumber:
-              type: string
+              type:
+                - string
+                - "null"
             fee:
               type: object
+              required:
+                - amount
+                - decimals
+                - rawAmount
+                - tokenSymbol
               properties:
                 amount:
                   type: string
@@ -3847,12 +4075,15 @@ components:
                 tokenSymbol:
                   type: string
             nftTokenId:
-              type: string
-              nullable: true
+              type:
+                - string
+                - "null"
             triggeredBy:
               type: string
             userOperationHash:
-              type: string
+              type:
+                - string
+                - "null"
 
     RetryAlertByBlockNumberRequest:
       type: object
@@ -3875,6 +4106,8 @@ components:
 
     DueWebhookEventTypesResponse:
       type: object
+      required:
+        - data
       properties:
         data:
           type: array
@@ -3936,12 +4169,16 @@ components:
 
     DueWebhookEndpointResponse:
       type: object
+      required:
+        - data
       properties:
         data:
           $ref: "#/components/schemas/DueWebhookEndpoint"
 
     DueWebhookEndpointsResponse:
       type: object
+      required:
+        - data
       properties:
         data:
           type: array
@@ -3982,15 +4219,21 @@ components:
 
     DueWebhookEventResponse:
       type: object
+      required:
+        - data
       properties:
         data:
           $ref: "#/components/schemas/DueWebhookEvent"
 
     DueWebhookEventsResponse:
       type: object
+      required:
+        - data
       properties:
         data:
           type: object
+          required:
+            - items
           properties:
             items:
               type: array

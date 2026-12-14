@@ -1,268 +1,274 @@
-custodian.buildTransaction req.amount: string
-custodian.buildTransaction req.chain: string
-custodian.buildTransaction req.clientId: string
-custodian.buildTransaction req.skipFeeCollection?: false | true
-custodian.buildTransaction req.to: string
-custodian.buildTransaction req.token: string
-custodian.buildTransaction res<metadata,transaction>.metadata?.amount?: string
-custodian.buildTransaction res<metadata,transaction>.metadata?.chainId?: string
-custodian.buildTransaction res<metadata,transaction>.metadata?.changeInSatoshis?: string
-custodian.buildTransaction res<metadata,transaction>.metadata?.feeInSatoshis?: string
-custodian.buildTransaction res<metadata,transaction>.metadata?.fees?[].address?: string
-custodian.buildTransaction res<metadata,transaction>.metadata?.fees?[].amount?: string
-custodian.buildTransaction res<metadata,transaction>.metadata?.fees?[].collectorId?: string
-custodian.buildTransaction res<metadata,transaction>.metadata?.fees?[].feeType?: "BPS" | "GAS_COST"
-custodian.buildTransaction res<metadata,transaction>.metadata?.fees?[].feeValue?: number
-custodian.buildTransaction res<metadata,transaction>.metadata?.fees?[].name?: string
-custodian.buildTransaction res<metadata,transaction>.metadata?.formattedAmount?: string
-custodian.buildTransaction res<metadata,transaction>.metadata?.fromAddress?: string
-custodian.buildTransaction res<metadata,transaction>.metadata?.lastValidBlockHeight?: string
-custodian.buildTransaction res<metadata,transaction>.metadata?.mintAddress?: string
-custodian.buildTransaction res<metadata,transaction>.metadata?.rawAmount?: string
-custodian.buildTransaction res<metadata,transaction>.metadata?.toAddress?: string
-custodian.buildTransaction res<metadata,transaction>.metadata?.tokenAddress?: string
-custodian.buildTransaction res<metadata,transaction>.metadata?.tokenDecimals?: number
-custodian.buildTransaction res<metadata,transaction>.metadata?.tokenSymbol?: string
-custodian.buildTransaction res<metadata,transaction>.metadata?.totalFeeRawAmount?: string
-custodian.buildTransaction res<metadata,transaction>.transaction?.data?: string
-custodian.buildTransaction res<metadata,transaction>.transaction?.from?: string
-custodian.buildTransaction res<metadata,transaction>.transaction?.publicKey?: string
-custodian.buildTransaction res<metadata,transaction>.transaction?.rawTxHex?: string
-custodian.buildTransaction res<metadata,transaction>.transaction?.signatureHashes?[]: string
-custodian.buildTransaction res<metadata,transaction>.transaction?.to?: string
-custodian.buildTransaction res<metadata,transaction>.transaction?: string
+custodian.buildTransaction req<amount,chain,clientId,skipFeeCollection,to,token>.amount: string
+custodian.buildTransaction req<amount,chain,clientId,skipFeeCollection,to,token>.chain: "base" | "base-sepolia" | "bip122:000000000019d6689c085ae165831e93-p2wpkh" | "bip122:000000000933ea01ad0ee984209779ba-p2wpkh" | "bitcoin-segwit" | "bitcoin-segwit-testnet" | "celo" | "celo-alfajores" | "eip155:1" | "eip155:10143" | "eip155:11155111" | "eip155:137" | "eip155:143" | "eip155:42220" | "eip155:44787" | "eip155:80002" | "eip155:8453" | "eip155:84532" | "ethereum" | "monad" | "monad-testnet" | "polygon" | "polygon-amoy" | "sepolia" | "solana" | "solana-devnet" | "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp" | "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1" | "stellar" | "stellar-testnet" | "stellar:pubnet" | "stellar:testnet" | "tron" | "tron-nile" | "tron-shasta" | "tron:mainnet" | "tron:nile" | "tron:shasta" | string & {}
+custodian.buildTransaction req<amount,chain,clientId,skipFeeCollection,to,token>.clientId: string
+custodian.buildTransaction req<amount,chain,clientId,skipFeeCollection,to,token>.skipFeeCollection?: false | true
+custodian.buildTransaction req<amount,chain,clientId,skipFeeCollection,to,token>.to: string
+custodian.buildTransaction req<amount,chain,clientId,skipFeeCollection,to,token>.token: string
+custodian.buildTransaction req<chain,clientId,rawAmount,skipFeeCollection,to,token>.chain: "base" | "base-sepolia" | "bip122:000000000019d6689c085ae165831e93-p2wpkh" | "bip122:000000000933ea01ad0ee984209779ba-p2wpkh" | "bitcoin-segwit" | "bitcoin-segwit-testnet" | "celo" | "celo-alfajores" | "eip155:1" | "eip155:10143" | "eip155:11155111" | "eip155:137" | "eip155:143" | "eip155:42220" | "eip155:44787" | "eip155:80002" | "eip155:8453" | "eip155:84532" | "ethereum" | "monad" | "monad-testnet" | "polygon" | "polygon-amoy" | "sepolia" | "solana" | "solana-devnet" | "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp" | "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1" | "stellar" | "stellar-testnet" | "stellar:pubnet" | "stellar:testnet" | "tron" | "tron-nile" | "tron-shasta" | "tron:mainnet" | "tron:nile" | "tron:shasta" | string & {}
+custodian.buildTransaction req<chain,clientId,rawAmount,skipFeeCollection,to,token>.clientId: string
+custodian.buildTransaction req<chain,clientId,rawAmount,skipFeeCollection,to,token>.rawAmount: string
+custodian.buildTransaction req<chain,clientId,rawAmount,skipFeeCollection,to,token>.skipFeeCollection?: false | true
+custodian.buildTransaction req<chain,clientId,rawAmount,skipFeeCollection,to,token>.to: string
+custodian.buildTransaction req<chain,clientId,rawAmount,skipFeeCollection,to,token>.token: string
+custodian.buildTransaction res<metadata,transaction>.metadata.amount: string
+custodian.buildTransaction res<metadata,transaction>.metadata.chainId: string
+custodian.buildTransaction res<metadata,transaction>.metadata.changeInSatoshis: string
+custodian.buildTransaction res<metadata,transaction>.metadata.feeInSatoshis: string
+custodian.buildTransaction res<metadata,transaction>.metadata.fees[].address: string
+custodian.buildTransaction res<metadata,transaction>.metadata.fees[].amount: string
+custodian.buildTransaction res<metadata,transaction>.metadata.fees[].collectorId: string
+custodian.buildTransaction res<metadata,transaction>.metadata.fees[].feeType: "BPS" | "GAS_COST"
+custodian.buildTransaction res<metadata,transaction>.metadata.fees[].feeValue: number
+custodian.buildTransaction res<metadata,transaction>.metadata.fees[].name: string
+custodian.buildTransaction res<metadata,transaction>.metadata.formattedAmount?: string
+custodian.buildTransaction res<metadata,transaction>.metadata.fromAddress: string
+custodian.buildTransaction res<metadata,transaction>.metadata.lastValidBlockHeight: string
+custodian.buildTransaction res<metadata,transaction>.metadata.mintAddress?: string
+custodian.buildTransaction res<metadata,transaction>.metadata.rawAmount: string
+custodian.buildTransaction res<metadata,transaction>.metadata.toAddress: string
+custodian.buildTransaction res<metadata,transaction>.metadata.tokenAddress?: string
+custodian.buildTransaction res<metadata,transaction>.metadata.tokenDecimals: number
+custodian.buildTransaction res<metadata,transaction>.metadata.tokenSymbol: string
+custodian.buildTransaction res<metadata,transaction>.metadata.totalFeeRawAmount: string
+custodian.buildTransaction res<metadata,transaction>.transaction.data?: string
+custodian.buildTransaction res<metadata,transaction>.transaction.from: string
+custodian.buildTransaction res<metadata,transaction>.transaction.publicKey: string
+custodian.buildTransaction res<metadata,transaction>.transaction.rawTxHex: string
+custodian.buildTransaction res<metadata,transaction>.transaction.signatureHashes[]: string
+custodian.buildTransaction res<metadata,transaction>.transaction.to: string
+custodian.buildTransaction res<metadata,transaction>.transaction: string
 custodian.buildTransaction(req)
 custodian.createClient req.isAccountAbstracted?: false | true
-custodian.createClient res.clientApiKey?: string
-custodian.createClient res.clientSessionToken?: string
-custodian.createClient res.id?: string
-custodian.createClient res.isAccountAbstracted?: false | true
+custodian.createClient res.clientApiKey: string
+custodian.createClient res.clientSessionToken: string
+custodian.createClient res.id: string
+custodian.createClient res.isAccountAbstracted: false | true
 custodian.createClient(req?)
 custodian.createClientSession req.clientId: string
-custodian.createClientSession req.isAccountAbstracted?: false | true
-custodian.createClientSession res.clientSessionToken?: string
-custodian.createClientSession res.id?: string
-custodian.createClientSession res.isAccountAbstracted?: false | true
+custodian.createClientSession res.clientSessionToken: string
+custodian.createClientSession res.id: string
+custodian.createClientSession res.isAccountAbstracted: false | true
 custodian.createClientSession(req)
 custodian.createExternalAddress req.address: string
 custodian.createExternalAddress req.namespace: "eip155" | "solana"
-custodian.createExternalAddress res.data?.address?: string
-custodian.createExternalAddress res.data?.createdAt?: string
-custodian.createExternalAddress res.data?.id?: string
-custodian.createExternalAddress res.data?.namespace?: "eip155" | "solana"
-custodian.createExternalAddress res.data?.updatedAt?: string
+custodian.createExternalAddress res.data.address: string
+custodian.createExternalAddress res.data.createdAt: string
+custodian.createExternalAddress res.data.id: string
+custodian.createExternalAddress res.data.namespace: "EIP155" | "SOLANA"
+custodian.createExternalAddress res.data.updatedAt: string
 custodian.createExternalAddress(req)
 custodian.createWebOtp req.clientId: string
-custodian.createWebOtp res.id?: string
-custodian.createWebOtp res.otp?: string
+custodian.createWebOtp res.id: string
+custodian.createWebOtp res.otp: string
 custodian.createWebOtp(req)
 custodian.deleteExternalAddress req.externalAddressId: string
-custodian.deleteExternalAddress res.success?: false | true
+custodian.deleteExternalAddress res.success: false | true
 custodian.deleteExternalAddress(req)
 custodian.enableEject req.clientId: string
 custodian.enableEject req.ejectableUntil?: string
 custodian.enableEject req.walletId: string
-custodian.enableEject res.ejectableUntil?: string
+custodian.enableEject res.ejectableUntil: string
 custodian.enableEject(req)
-custodian.getAssets req.chain: string
+custodian.getAssets req.chain: "base" | "base-sepolia" | "bip122:000000000019d6689c085ae165831e93-p2wpkh" | "bip122:000000000933ea01ad0ee984209779ba-p2wpkh" | "bitcoin-segwit" | "bitcoin-segwit-testnet" | "celo" | "celo-alfajores" | "eip155:1" | "eip155:10143" | "eip155:11155111" | "eip155:137" | "eip155:143" | "eip155:42220" | "eip155:44787" | "eip155:80002" | "eip155:8453" | "eip155:84532" | "ethereum" | "monad" | "monad-testnet" | "polygon" | "polygon-amoy" | "sepolia" | "solana" | "solana-devnet" | "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp" | "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1" | "stellar" | "stellar-testnet" | "stellar:pubnet" | "stellar:testnet" | "tron" | "tron-nile" | "tron-shasta" | "tron:mainnet" | "tron:nile" | "tron:shasta" | string & {}
 custodian.getAssets req.clientId: string
-custodian.getAssets res.nativeBalance?.balance?: string
-custodian.getAssets res.nativeBalance?.decimals?: number
-custodian.getAssets res.nativeBalance?.metadata?.logo?: string
-custodian.getAssets res.nativeBalance?.metadata?.thumbnail?: string
-custodian.getAssets res.nativeBalance?.name?: string
-custodian.getAssets res.nativeBalance?.rawBalance?: string
-custodian.getAssets res.nativeBalance?.symbol?: string
-custodian.getAssets res.nfts?[].chainId?: string
-custodian.getAssets res.nfts?[].collection?.description?: string
-custodian.getAssets res.nfts?[].collection?.imageUrl?: string
-custodian.getAssets res.nfts?[].collection?.name?: string
-custodian.getAssets res.nfts?[].contractAddress?: string
-custodian.getAssets res.nfts?[].description?: string
-custodian.getAssets res.nfts?[].floorPrice?: null | object
-custodian.getAssets res.nfts?[].floorPrice?<currency,price>.currency?: string
-custodian.getAssets res.nfts?[].floorPrice?<currency,price>.price?: number
-custodian.getAssets res.nfts?[].imageUrl?: string
-custodian.getAssets res.nfts?[].lastSale?: null | object
-custodian.getAssets res.nfts?[].lastSale?<currency,date,price>.currency?: string
-custodian.getAssets res.nfts?[].lastSale?<currency,date,price>.date?: string
-custodian.getAssets res.nfts?[].lastSale?<currency,date,price>.price?: number
-custodian.getAssets res.nfts?[].name?: string
-custodian.getAssets res.nfts?[].nftId?: string
-custodian.getAssets res.nfts?[].rarity?: null | object
-custodian.getAssets res.nfts?[].rarity?<rank,score>.rank?: number
-custodian.getAssets res.nfts?[].rarity?<rank,score>.score?: number
-custodian.getAssets res.nfts?[].tokenId?: string
-custodian.getAssets res.tokenBalances?[].balance?: string
-custodian.getAssets res.tokenBalances?[].decimals?: number
-custodian.getAssets res.tokenBalances?[].metadata?.percentageRelativeToTotalSupply?: number
-custodian.getAssets res.tokenBalances?[].metadata?.rawTotalSupply?: string
-custodian.getAssets res.tokenBalances?[].metadata?.tokenAddress?: string
-custodian.getAssets res.tokenBalances?[].metadata?.totalSupply?: string
-custodian.getAssets res.tokenBalances?[].metadata?.verifiedContract?: false | true
-custodian.getAssets res.tokenBalances?[].name?: string
-custodian.getAssets res.tokenBalances?[].rawBalance?: string
-custodian.getAssets res.tokenBalances?[].symbol?: string
+custodian.getAssets res.nativeBalance.balance: string
+custodian.getAssets res.nativeBalance.decimals: number
+custodian.getAssets res.nativeBalance.metadata.logo?: string
+custodian.getAssets res.nativeBalance.metadata.thumbnail?: string
+custodian.getAssets res.nativeBalance.name: string
+custodian.getAssets res.nativeBalance.rawBalance: string
+custodian.getAssets res.nativeBalance.symbol: string
+custodian.getAssets res.nfts?[].chainId: string
+custodian.getAssets res.nfts?[].collection.description: string
+custodian.getAssets res.nfts?[].collection.imageUrl: string
+custodian.getAssets res.nfts?[].collection.name: string
+custodian.getAssets res.nfts?[].contractAddress: string
+custodian.getAssets res.nfts?[].description: string
+custodian.getAssets res.nfts?[].floorPrice: null | object
+custodian.getAssets res.nfts?[].floorPrice<currency,price>.currency: string
+custodian.getAssets res.nfts?[].floorPrice<currency,price>.price: number
+custodian.getAssets res.nfts?[].imageUrl: string
+custodian.getAssets res.nfts?[].lastSale: null | object
+custodian.getAssets res.nfts?[].lastSale<currency,date,price>.currency?: string
+custodian.getAssets res.nfts?[].lastSale<currency,date,price>.date?: string
+custodian.getAssets res.nfts?[].lastSale<currency,date,price>.price?: number
+custodian.getAssets res.nfts?[].name: string
+custodian.getAssets res.nfts?[].nftId: string
+custodian.getAssets res.nfts?[].rarity: null | object
+custodian.getAssets res.nfts?[].rarity<rank,score>.rank: null | number
+custodian.getAssets res.nfts?[].rarity<rank,score>.score: null | number
+custodian.getAssets res.nfts?[].tokenId: string
+custodian.getAssets res.tokenBalances[].balance: string
+custodian.getAssets res.tokenBalances[].decimals: number
+custodian.getAssets res.tokenBalances[].metadata.percentageRelativeToTotalSupply?: number
+custodian.getAssets res.tokenBalances[].metadata.rawTotalSupply?: string
+custodian.getAssets res.tokenBalances[].metadata.tokenAddress?: string
+custodian.getAssets res.tokenBalances[].metadata.totalSupply?: string
+custodian.getAssets res.tokenBalances[].metadata.verifiedContract?: false | true
+custodian.getAssets res.tokenBalances[].name?: string
+custodian.getAssets res.tokenBalances[].rawBalance: string
+custodian.getAssets res.tokenBalances[].symbol?: string
 custodian.getAssets(req)
 custodian.getClient req.clientId: string
-custodian.getClient res.createdAt?: string
-custodian.getClient res.custodian?.id?: string
-custodian.getClient res.custodian?.name?: string
-custodian.getClient res.disabledCapabilities?[]: "SIGN"
-custodian.getClient res.ejectedAt?: null | string
-custodian.getClient res.environment?.id?: string
-custodian.getClient res.environment?.name?: string
-custodian.getClient res.id?: string
-custodian.getClient res.isAccountAbstracted?: false | true
-custodian.getClient res.metadata?.namespaces?: { [key: string]: { address?: string | undefined; curve?: "SECP256K1" | "ED25519" | undefined; }; }
-custodian.getClient res.wallets?[].backupSharePairs?[].backupMethod?: "CUSTOM" | "FIREBASE" | "GDRIVE" | "ICLOUD" | "PASSKEY" | "PASSKEY_PRF" | "PASSWORD" | "UNKNOWN"
-custodian.getClient res.wallets?[].backupSharePairs?[].createdAt?: string
-custodian.getClient res.wallets?[].backupSharePairs?[].id?: string
-custodian.getClient res.wallets?[].backupSharePairs?[].status?: "completed" | "incomplete"
-custodian.getClient res.wallets?[].createdAt?: string
-custodian.getClient res.wallets?[].curve?: "ED25519" | "SECP256K1"
-custodian.getClient res.wallets?[].ejectableUntil?: null | string
-custodian.getClient res.wallets?[].id?: string
-custodian.getClient res.wallets?[].publicKey?: null | string
-custodian.getClient res.wallets?[].signingSharePairs?[].createdAt?: string
-custodian.getClient res.wallets?[].signingSharePairs?[].id?: string
-custodian.getClient res.wallets?[].signingSharePairs?[].status?: "completed" | "incomplete"
+custodian.getClient res.createdAt: string
+custodian.getClient res.custodian.id: string
+custodian.getClient res.custodian.name: string
+custodian.getClient res.disabledCapabilities[]: "SIGN"
+custodian.getClient res.ejectedAt: null | string
+custodian.getClient res.environment.id: string
+custodian.getClient res.environment.name: string
+custodian.getClient res.id: string
+custodian.getClient res.isAccountAbstracted: false | true
+custodian.getClient res.metadata.namespaces[string].address: string
+custodian.getClient res.metadata.namespaces[string].curve: "ED25519" | "SECP256K1"
+custodian.getClient res.wallets[].backupSharePairs[].backupMethod: "CUSTOM" | "FIREBASE" | "GDRIVE" | "ICLOUD" | "PASSKEY" | "PASSKEY_PRF" | "PASSWORD" | "UNKNOWN"
+custodian.getClient res.wallets[].backupSharePairs[].createdAt: string
+custodian.getClient res.wallets[].backupSharePairs[].id: string
+custodian.getClient res.wallets[].backupSharePairs[].status: "completed" | "incomplete"
+custodian.getClient res.wallets[].createdAt: string
+custodian.getClient res.wallets[].curve: "ED25519" | "SECP256K1"
+custodian.getClient res.wallets[].ejectableUntil: null | string
+custodian.getClient res.wallets[].id: string
+custodian.getClient res.wallets[].publicKey: null | string
+custodian.getClient res.wallets[].signingSharePairs[].createdAt: string
+custodian.getClient res.wallets[].signingSharePairs[].id: string
+custodian.getClient res.wallets[].signingSharePairs[].status: "completed" | "incomplete"
 custodian.getClient(req)
-custodian.getDelegationStatus req.chain: string
-custodian.getDelegationStatus req.clientId: string
-custodian.getDelegationStatus req.delegateAddress?: string
-custodian.getDelegationStatus req.token: string
-custodian.getDelegationStatus res.balance?: string
-custodian.getDelegationStatus res.balanceRaw?: string
-custodian.getDelegationStatus res.chainId?: string
-custodian.getDelegationStatus res.delegations?[].address?: string
-custodian.getDelegationStatus res.delegations?[].delegateAmount?: string
-custodian.getDelegationStatus res.delegations?[].delegateAmountRaw?: string
-custodian.getDelegationStatus res.token?: string
-custodian.getDelegationStatus res.tokenAccount?: string
-custodian.getDelegationStatus res.tokenAddress?: string
-custodian.getDelegationStatus(req)
 custodian.getEjectableBackupShares req.backupMethod?: "CUSTOM" | "FIREBASE" | "GDRIVE" | "ICLOUD" | "PASSKEY" | "PASSKEY_PRF" | "PASSWORD" | "UNKNOWN"
 custodian.getEjectableBackupShares req.clientId: string
 custodian.getEjectableBackupShares req.walletId: string
-custodian.getEjectableBackupShares res.custodianBackupShare?: string
-custodian.getEjectableBackupShares res.encryptedClientBackupShare?: null | string
+custodian.getEjectableBackupShares res.custodianBackupShare: string
+custodian.getEjectableBackupShares res.encryptedClientBackupShare: null | string
 custodian.getEjectableBackupShares(req)
 custodian.getGasSponsors req.chains?: string
-custodian.getGasSponsors res[].chainId?: string
-custodian.getGasSponsors res[].currentPeriod?.endsAt?: string
-custodian.getGasSponsors res[].currentPeriod?.gasAllowanceLimit?: string
-custodian.getGasSponsors res[].currentPeriod?.gasUsage?: string
-custodian.getGasSponsors res[].currentPeriod?.transactionCount?: string
+custodian.getGasSponsors res[].chainId: string
+custodian.getGasSponsors res[].currentPeriod.endsAt: string
+custodian.getGasSponsors res[].currentPeriod.gasAllowanceLimit: string
+custodian.getGasSponsors res[].currentPeriod.gasUsage: string
+custodian.getGasSponsors res[].currentPeriod.transactionCount: string
 custodian.getGasSponsors res[].gasSponsor?: null | object
-custodian.getGasSponsors res[].gasSponsor?<address,balance,balanceInBaseUnits>.address?: string
-custodian.getGasSponsors res[].gasSponsor?<address,balance,balanceInBaseUnits>.balance?: null | string
-custodian.getGasSponsors res[].gasSponsor?<address,balance,balanceInBaseUnits>.balanceInBaseUnits?: null | string
+custodian.getGasSponsors res[].gasSponsor?<address,balance,balanceInBaseUnits>.address: string
+custodian.getGasSponsors res[].gasSponsor?<address,balance,balanceInBaseUnits>.balance: null | string
+custodian.getGasSponsors res[].gasSponsor?<address,balance,balanceInBaseUnits>.balanceInBaseUnits: null | string
 custodian.getGasSponsors(req?)
-custodian.getNfts req.chain: string
+custodian.getNfts req.chain: "base" | "base-sepolia" | "bip122:000000000019d6689c085ae165831e93-p2wpkh" | "bip122:000000000933ea01ad0ee984209779ba-p2wpkh" | "bitcoin-segwit" | "bitcoin-segwit-testnet" | "celo" | "celo-alfajores" | "eip155:1" | "eip155:10143" | "eip155:11155111" | "eip155:137" | "eip155:143" | "eip155:42220" | "eip155:44787" | "eip155:80002" | "eip155:8453" | "eip155:84532" | "ethereum" | "monad" | "monad-testnet" | "polygon" | "polygon-amoy" | "sepolia" | "solana" | "solana-devnet" | "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp" | "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1" | "stellar" | "stellar-testnet" | "stellar:pubnet" | "stellar:testnet" | "tron" | "tron-nile" | "tron-shasta" | "tron:mainnet" | "tron:nile" | "tron:shasta" | string & {}
 custodian.getNfts req.clientId: string
-custodian.getNfts res[].chainId?: string
-custodian.getNfts res[].collection?.description?: string
-custodian.getNfts res[].collection?.imageUrl?: string
-custodian.getNfts res[].collection?.name?: string
-custodian.getNfts res[].contractAddress?: string
-custodian.getNfts res[].description?: string
-custodian.getNfts res[].floorPrice?: null | object
-custodian.getNfts res[].floorPrice?<currency,price>.currency?: string
-custodian.getNfts res[].floorPrice?<currency,price>.price?: number
-custodian.getNfts res[].imageUrl?: string
-custodian.getNfts res[].lastSale?: null | object
-custodian.getNfts res[].lastSale?<currency,date,price>.currency?: string
-custodian.getNfts res[].lastSale?<currency,date,price>.date?: string
-custodian.getNfts res[].lastSale?<currency,date,price>.price?: number
-custodian.getNfts res[].name?: string
-custodian.getNfts res[].nftId?: string
-custodian.getNfts res[].rarity?: null | object
-custodian.getNfts res[].rarity?<rank,score>.rank?: number
-custodian.getNfts res[].rarity?<rank,score>.score?: number
-custodian.getNfts res[].tokenId?: string
+custodian.getNfts res[].chainId: string
+custodian.getNfts res[].collection.description: string
+custodian.getNfts res[].collection.imageUrl: string
+custodian.getNfts res[].collection.name: string
+custodian.getNfts res[].contractAddress: string
+custodian.getNfts res[].description: string
+custodian.getNfts res[].floorPrice: null | object
+custodian.getNfts res[].floorPrice<currency,price>.currency: string
+custodian.getNfts res[].floorPrice<currency,price>.price: number
+custodian.getNfts res[].imageUrl: string
+custodian.getNfts res[].lastSale: null | object
+custodian.getNfts res[].lastSale<currency,date,price>.currency?: string
+custodian.getNfts res[].lastSale<currency,date,price>.date?: string
+custodian.getNfts res[].lastSale<currency,date,price>.price?: number
+custodian.getNfts res[].name: string
+custodian.getNfts res[].nftId: string
+custodian.getNfts res[].rarity: null | object
+custodian.getNfts res[].rarity<rank,score>.rank: null | number
+custodian.getNfts res[].rarity<rank,score>.score: null | number
+custodian.getNfts res[].tokenId: string
 custodian.getNfts(req)
-custodian.getSolanaDelegationStatus req.chain: string
+custodian.getSolanaDelegationStatus req.chain: "base" | "base-sepolia" | "bip122:000000000019d6689c085ae165831e93-p2wpkh" | "bip122:000000000933ea01ad0ee984209779ba-p2wpkh" | "bitcoin-segwit" | "bitcoin-segwit-testnet" | "celo" | "celo-alfajores" | "eip155:1" | "eip155:10143" | "eip155:11155111" | "eip155:137" | "eip155:143" | "eip155:42220" | "eip155:44787" | "eip155:80002" | "eip155:8453" | "eip155:84532" | "ethereum" | "monad" | "monad-testnet" | "polygon" | "polygon-amoy" | "sepolia" | "solana" | "solana-devnet" | "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp" | "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1" | "stellar" | "stellar-testnet" | "stellar:pubnet" | "stellar:testnet" | "tron" | "tron-nile" | "tron-shasta" | "tron:mainnet" | "tron:nile" | "tron:shasta" | string & {}
 custodian.getSolanaDelegationStatus req.clientId: string
-custodian.getSolanaDelegationStatus res.data?.balance?: string
-custodian.getSolanaDelegationStatus res.data?.balanceRaw?: string
-custodian.getSolanaDelegationStatus res.data?.delegateAddress?: string
-custodian.getSolanaDelegationStatus res.data?.delegatedAmount?: string
-custodian.getSolanaDelegationStatus res.data?.delegatedAmountRaw?: string
-custodian.getSolanaDelegationStatus res.data?.hasDelegate?: false | true
-custodian.getSolanaDelegationStatus res.data?.ownerAddress?: string
-custodian.getSolanaDelegationStatus res.data?.tokenAccount?: string
-custodian.getSolanaDelegationStatus res.data?.tokenMint?: string
-custodian.getSolanaDelegationStatus res.data?.tokenSymbol?: string
-custodian.getSolanaDelegationStatus res.metadata?.chainId?: string
+custodian.getSolanaDelegationStatus res.data.balance: string
+custodian.getSolanaDelegationStatus res.data.balanceRaw: string
+custodian.getSolanaDelegationStatus res.data.delegateAddress: null | string
+custodian.getSolanaDelegationStatus res.data.delegatedAmount: string
+custodian.getSolanaDelegationStatus res.data.delegatedAmountRaw: string
+custodian.getSolanaDelegationStatus res.data.hasDelegate: false | true
+custodian.getSolanaDelegationStatus res.data.ownerAddress: string
+custodian.getSolanaDelegationStatus res.data.tokenAccount: string
+custodian.getSolanaDelegationStatus res.data.tokenMint: string
+custodian.getSolanaDelegationStatus res.data.tokenSymbol?: string
+custodian.getSolanaDelegationStatus res.metadata.chainId: string
 custodian.getSolanaDelegationStatus(req)
+custodian.getTokenDelegations req.chain: "base" | "base-sepolia" | "bip122:000000000019d6689c085ae165831e93-p2wpkh" | "bip122:000000000933ea01ad0ee984209779ba-p2wpkh" | "bitcoin-segwit" | "bitcoin-segwit-testnet" | "celo" | "celo-alfajores" | "eip155:1" | "eip155:10143" | "eip155:11155111" | "eip155:137" | "eip155:143" | "eip155:42220" | "eip155:44787" | "eip155:80002" | "eip155:8453" | "eip155:84532" | "ethereum" | "monad" | "monad-testnet" | "polygon" | "polygon-amoy" | "sepolia" | "solana" | "solana-devnet" | "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp" | "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1" | "stellar" | "stellar-testnet" | "stellar:pubnet" | "stellar:testnet" | "tron" | "tron-nile" | "tron-shasta" | "tron:mainnet" | "tron:nile" | "tron:shasta" | string & {}
+custodian.getTokenDelegations req.clientId: string
+custodian.getTokenDelegations req.delegateAddress?: string
+custodian.getTokenDelegations req.token: string
+custodian.getTokenDelegations res.balance: string
+custodian.getTokenDelegations res.balanceRaw: string
+custodian.getTokenDelegations res.chainId: string
+custodian.getTokenDelegations res.delegations[].address: string
+custodian.getTokenDelegations res.delegations[].delegateAmount: string
+custodian.getTokenDelegations res.delegations[].delegateAmountRaw: string
+custodian.getTokenDelegations res.token: string
+custodian.getTokenDelegations res.tokenAccount?: string
+custodian.getTokenDelegations res.tokenAddress: string
+custodian.getTokenDelegations(req)
 custodian.integrations.due.createWebhookEndpoint req.description?: string
 custodian.integrations.due.createWebhookEndpoint req.events?[]: string
 custodian.integrations.due.createWebhookEndpoint req.idempotencyKey?: string
 custodian.integrations.due.createWebhookEndpoint req.url: string
-custodian.integrations.due.createWebhookEndpoint res.data?.description?: string
-custodian.integrations.due.createWebhookEndpoint res.data?.enabled?: false | true
-custodian.integrations.due.createWebhookEndpoint res.data?.id: string
-custodian.integrations.due.createWebhookEndpoint res.data?.publicKey?: string
-custodian.integrations.due.createWebhookEndpoint res.data?.subscribedEvents?[]: string
-custodian.integrations.due.createWebhookEndpoint res.data?.url?: string
+custodian.integrations.due.createWebhookEndpoint res.data.description?: string
+custodian.integrations.due.createWebhookEndpoint res.data.enabled?: false | true
+custodian.integrations.due.createWebhookEndpoint res.data.id: string
+custodian.integrations.due.createWebhookEndpoint res.data.publicKey?: string
+custodian.integrations.due.createWebhookEndpoint res.data.subscribedEvents?[]: string
+custodian.integrations.due.createWebhookEndpoint res.data.url?: string
 custodian.integrations.due.createWebhookEndpoint(req)
 custodian.integrations.due.deleteWebhookEndpoint req.webhookId: string
-custodian.integrations.due.deleteWebhookEndpoint res.data?.description?: string
-custodian.integrations.due.deleteWebhookEndpoint res.data?.enabled?: false | true
-custodian.integrations.due.deleteWebhookEndpoint res.data?.id: string
-custodian.integrations.due.deleteWebhookEndpoint res.data?.publicKey?: string
-custodian.integrations.due.deleteWebhookEndpoint res.data?.subscribedEvents?[]: string
-custodian.integrations.due.deleteWebhookEndpoint res.data?.url?: string
+custodian.integrations.due.deleteWebhookEndpoint res.data.description?: string
+custodian.integrations.due.deleteWebhookEndpoint res.data.enabled?: false | true
+custodian.integrations.due.deleteWebhookEndpoint res.data.id: string
+custodian.integrations.due.deleteWebhookEndpoint res.data.publicKey?: string
+custodian.integrations.due.deleteWebhookEndpoint res.data.subscribedEvents?[]: string
+custodian.integrations.due.deleteWebhookEndpoint res.data.url?: string
 custodian.integrations.due.deleteWebhookEndpoint(req)
 custodian.integrations.due.listWebhookEndpointEvents req.webhookId: string
-custodian.integrations.due.listWebhookEndpointEvents res.data?.items?[].attempts?: number
-custodian.integrations.due.listWebhookEndpointEvents res.data?.items?[].eventData?[]: number
-custodian.integrations.due.listWebhookEndpointEvents res.data?.items?[].eventType?: string
-custodian.integrations.due.listWebhookEndpointEvents res.data?.items?[].id: string
-custodian.integrations.due.listWebhookEndpointEvents res.data?.items?[].lastAttemptAt?: string
-custodian.integrations.due.listWebhookEndpointEvents res.data?.items?[].lastError?: string
-custodian.integrations.due.listWebhookEndpointEvents res.data?.items?[].occurredAt?: string
-custodian.integrations.due.listWebhookEndpointEvents res.data?.items?[].responseBody?: string
-custodian.integrations.due.listWebhookEndpointEvents res.data?.items?[].responseStatusCode?: number
-custodian.integrations.due.listWebhookEndpointEvents res.data?.items?[].webhookEndpointId?: string
-custodian.integrations.due.listWebhookEndpointEvents res.data?.next?: string
+custodian.integrations.due.listWebhookEndpointEvents res.data.items[].attempts?: number
+custodian.integrations.due.listWebhookEndpointEvents res.data.items[].eventData?[]: number
+custodian.integrations.due.listWebhookEndpointEvents res.data.items[].eventType?: string
+custodian.integrations.due.listWebhookEndpointEvents res.data.items[].id: string
+custodian.integrations.due.listWebhookEndpointEvents res.data.items[].lastAttemptAt?: string
+custodian.integrations.due.listWebhookEndpointEvents res.data.items[].lastError?: string
+custodian.integrations.due.listWebhookEndpointEvents res.data.items[].occurredAt?: string
+custodian.integrations.due.listWebhookEndpointEvents res.data.items[].responseBody?: string
+custodian.integrations.due.listWebhookEndpointEvents res.data.items[].responseStatusCode?: number
+custodian.integrations.due.listWebhookEndpointEvents res.data.items[].webhookEndpointId?: string
+custodian.integrations.due.listWebhookEndpointEvents res.data.next?: string
 custodian.integrations.due.listWebhookEndpointEvents(req)
 custodian.integrations.due.listWebhookEndpoints req: {}
-custodian.integrations.due.listWebhookEndpoints res.data?[].description?: string
-custodian.integrations.due.listWebhookEndpoints res.data?[].enabled?: false | true
-custodian.integrations.due.listWebhookEndpoints res.data?[].id: string
-custodian.integrations.due.listWebhookEndpoints res.data?[].publicKey?: string
-custodian.integrations.due.listWebhookEndpoints res.data?[].subscribedEvents?[]: string
-custodian.integrations.due.listWebhookEndpoints res.data?[].url?: string
+custodian.integrations.due.listWebhookEndpoints res.data[].description?: string
+custodian.integrations.due.listWebhookEndpoints res.data[].enabled?: false | true
+custodian.integrations.due.listWebhookEndpoints res.data[].id: string
+custodian.integrations.due.listWebhookEndpoints res.data[].publicKey?: string
+custodian.integrations.due.listWebhookEndpoints res.data[].subscribedEvents?[]: string
+custodian.integrations.due.listWebhookEndpoints res.data[].url?: string
 custodian.integrations.due.listWebhookEndpoints(req?)
 custodian.integrations.due.listWebhookEventTypes req: {}
-custodian.integrations.due.listWebhookEventTypes res.data?[]: string
+custodian.integrations.due.listWebhookEventTypes res.data[]: string
 custodian.integrations.due.listWebhookEventTypes(req?)
 custodian.integrations.due.retryWebhookEvent req.eventId: string
 custodian.integrations.due.retryWebhookEvent req.webhookId: string
-custodian.integrations.due.retryWebhookEvent res.data?.attempts?: number
-custodian.integrations.due.retryWebhookEvent res.data?.eventData?[]: number
-custodian.integrations.due.retryWebhookEvent res.data?.eventType?: string
-custodian.integrations.due.retryWebhookEvent res.data?.id: string
-custodian.integrations.due.retryWebhookEvent res.data?.lastAttemptAt?: string
-custodian.integrations.due.retryWebhookEvent res.data?.lastError?: string
-custodian.integrations.due.retryWebhookEvent res.data?.occurredAt?: string
-custodian.integrations.due.retryWebhookEvent res.data?.responseBody?: string
-custodian.integrations.due.retryWebhookEvent res.data?.responseStatusCode?: number
-custodian.integrations.due.retryWebhookEvent res.data?.webhookEndpointId?: string
+custodian.integrations.due.retryWebhookEvent res.data.attempts?: number
+custodian.integrations.due.retryWebhookEvent res.data.eventData?[]: number
+custodian.integrations.due.retryWebhookEvent res.data.eventType?: string
+custodian.integrations.due.retryWebhookEvent res.data.id: string
+custodian.integrations.due.retryWebhookEvent res.data.lastAttemptAt?: string
+custodian.integrations.due.retryWebhookEvent res.data.lastError?: string
+custodian.integrations.due.retryWebhookEvent res.data.occurredAt?: string
+custodian.integrations.due.retryWebhookEvent res.data.responseBody?: string
+custodian.integrations.due.retryWebhookEvent res.data.responseStatusCode?: number
+custodian.integrations.due.retryWebhookEvent res.data.webhookEndpointId?: string
 custodian.integrations.due.retryWebhookEvent(req)
 custodian.integrations.due.updateWebhookEndpoint req.description?: string
 custodian.integrations.due.updateWebhookEndpoint req.enabled?: false | true
 custodian.integrations.due.updateWebhookEndpoint req.events?[]: string
 custodian.integrations.due.updateWebhookEndpoint req.url?: string
 custodian.integrations.due.updateWebhookEndpoint req.webhookId: string
-custodian.integrations.due.updateWebhookEndpoint res.data?.description?: string
-custodian.integrations.due.updateWebhookEndpoint res.data?.enabled?: false | true
-custodian.integrations.due.updateWebhookEndpoint res.data?.id: string
-custodian.integrations.due.updateWebhookEndpoint res.data?.publicKey?: string
-custodian.integrations.due.updateWebhookEndpoint res.data?.subscribedEvents?[]: string
-custodian.integrations.due.updateWebhookEndpoint res.data?.url?: string
+custodian.integrations.due.updateWebhookEndpoint res.data.description?: string
+custodian.integrations.due.updateWebhookEndpoint res.data.enabled?: false | true
+custodian.integrations.due.updateWebhookEndpoint res.data.id: string
+custodian.integrations.due.updateWebhookEndpoint res.data.publicKey?: string
+custodian.integrations.due.updateWebhookEndpoint res.data.subscribedEvents?[]: string
+custodian.integrations.due.updateWebhookEndpoint res.data.url?: string
 custodian.integrations.due.updateWebhookEndpoint(req)
 custodian.listAlertWebhookDeliveryEvents req.alertWebhookId: string
 custodian.listAlertWebhookDeliveryEvents req.cursor?: string
@@ -273,30 +279,30 @@ custodian.listAlertWebhookDeliveryEvents req.since?: number
 custodian.listAlertWebhookDeliveryEvents req.statuses?: string
 custodian.listAlertWebhookDeliveryEvents req.take?: number
 custodian.listAlertWebhookDeliveryEvents req.until?: number
-custodian.listAlertWebhookDeliveryEvents res.metadata?.alertWebhook?.id?: string
-custodian.listAlertWebhookDeliveryEvents res.metadata?.alertWebhook?.url?: string
-custodian.listAlertWebhookDeliveryEvents res.metadata?.cursor?: null | string
-custodian.listAlertWebhookDeliveryEvents res.metadata?.hasMore?: false | true
-custodian.listAlertWebhookDeliveryEvents res.metadata?.take?: number
-custodian.listAlertWebhookDeliveryEvents res.results?[].attempts?: number
-custodian.listAlertWebhookDeliveryEvents res.results?[].createdAt?: string
-custodian.listAlertWebhookDeliveryEvents res.results?[].event?: { [key: string]: unknown; }
-custodian.listAlertWebhookDeliveryEvents res.results?[].id?: string
-custodian.listAlertWebhookDeliveryEvents res.results?[].isTest?: false | true
-custodian.listAlertWebhookDeliveryEvents res.results?[].responseCode?: null | number
-custodian.listAlertWebhookDeliveryEvents res.results?[].sentAt?: null | string
-custodian.listAlertWebhookDeliveryEvents res.results?[].status?: "DELIVERED" | "FAILED" | "PENDING" | "REPLAYING"
-custodian.listAlertWebhookDeliveryEvents res.results?[].type?: "EIP_155_TX_V1" | "PRE_SIGN_V1" | "SOLANA_APPROVE_V1" | "SOLANA_APPROVE_V2" | "SOLANA_DELEGATED_TRANSFER_V2" | "SOLANA_REVOKE_V1" | "SOLANA_REVOKE_V2" | "SOLANA_TX_V1" | "SOLANA_TX_V2" | "WALLET_BACKUP_V1" | "WALLET_EJECT_V1" | "WALLET_GENERATE_V1" | "WALLET_RECOVER_V1"
+custodian.listAlertWebhookDeliveryEvents res.metadata.alertWebhook.id: string
+custodian.listAlertWebhookDeliveryEvents res.metadata.alertWebhook.url: string
+custodian.listAlertWebhookDeliveryEvents res.metadata.cursor: null | string
+custodian.listAlertWebhookDeliveryEvents res.metadata.hasMore: false | true
+custodian.listAlertWebhookDeliveryEvents res.metadata.take: number
+custodian.listAlertWebhookDeliveryEvents res.results[].attempts: number
+custodian.listAlertWebhookDeliveryEvents res.results[].createdAt: string
+custodian.listAlertWebhookDeliveryEvents res.results[].event[string]: unknown
+custodian.listAlertWebhookDeliveryEvents res.results[].id: string
+custodian.listAlertWebhookDeliveryEvents res.results[].isTest: false | true
+custodian.listAlertWebhookDeliveryEvents res.results[].responseCode: null | number
+custodian.listAlertWebhookDeliveryEvents res.results[].sentAt: null | string
+custodian.listAlertWebhookDeliveryEvents res.results[].status: "DELIVERED" | "FAILED" | "PENDING" | "REPLAYING"
+custodian.listAlertWebhookDeliveryEvents res.results[].type: "EIP_155_TX_V1" | "PRE_SIGN_V1" | "SOLANA_APPROVE_V1" | "SOLANA_APPROVE_V2" | "SOLANA_DELEGATED_TRANSFER_V2" | "SOLANA_REVOKE_V1" | "SOLANA_REVOKE_V2" | "SOLANA_TX_V1" | "SOLANA_TX_V2" | "WALLET_BACKUP_V1" | "WALLET_EJECT_V1" | "WALLET_GENERATE_V1" | "WALLET_RECOVER_V1"
 custodian.listAlertWebhookDeliveryEvents(req)
 custodian.listAlertWebhooks req: {}
-custodian.listAlertWebhooks res.data?[].autoAddNewAddresses?: false | true
-custodian.listAlertWebhooks res.data?[].createdAt?: string
-custodian.listAlertWebhooks res.data?[].disabledAt?: null | string
-custodian.listAlertWebhooks res.data?[].disabledReason?: null | string
-custodian.listAlertWebhooks res.data?[].events?[]: string
-custodian.listAlertWebhooks res.data?[].id?: string
-custodian.listAlertWebhooks res.data?[].updatedAt?: string
-custodian.listAlertWebhooks res.data?[].url?: string
+custodian.listAlertWebhooks res.data[].autoAddNewAddresses: false | true
+custodian.listAlertWebhooks res.data[].createdAt: string
+custodian.listAlertWebhooks res.data[].disabledAt: null | string
+custodian.listAlertWebhooks res.data[].disabledReason: null | string
+custodian.listAlertWebhooks res.data[].events[]: string
+custodian.listAlertWebhooks res.data[].id: string
+custodian.listAlertWebhooks res.data[].updatedAt: string
+custodian.listAlertWebhooks res.data[].url: string
 custodian.listAlertWebhooks(req?)
 custodian.listAuditEventTypes req: {}
 custodian.listAuditEventTypes res.results[].label: string
@@ -317,99 +323,100 @@ custodian.listAuditEvents res.results[].actorRole: "MEMBER" | "OWNER"
 custodian.listAuditEvents res.results[].createdAt: string
 custodian.listAuditEvents res.results[].event: string
 custodian.listAuditEvents res.results[].id: string
-custodian.listAuditEvents res.results[].metadata: { [key: string]: unknown; }
+custodian.listAuditEvents res.results[].metadata[string]: unknown
 custodian.listAuditEvents res.results[].resourceId: null | string
 custodian.listAuditEvents res.results[].userEmail: string
 custodian.listAuditEvents res.results[].userId: string
 custodian.listAuditEvents(req?)
 custodian.listClients req.cursor?: string
 custodian.listClients req.take?: number
-custodian.listClients res.metadata?.cursor?: null | string
-custodian.listClients res.metadata?.take?: number
-custodian.listClients res.metadata?.total?: number
-custodian.listClients res.results?[].createdAt?: string
-custodian.listClients res.results?[].custodian?.id?: string
-custodian.listClients res.results?[].custodian?.name?: string
-custodian.listClients res.results?[].disabledCapabilities?[]: "SIGN"
-custodian.listClients res.results?[].ejectedAt?: null | string
-custodian.listClients res.results?[].environment?.id?: string
-custodian.listClients res.results?[].environment?.name?: string
-custodian.listClients res.results?[].id?: string
-custodian.listClients res.results?[].isAccountAbstracted?: false | true
-custodian.listClients res.results?[].metadata?.namespaces?: { [key: string]: { address?: string | undefined; curve?: "SECP256K1" | "ED25519" | undefined; }; }
-custodian.listClients res.results?[].wallets?[].backupSharePairs?[].backupMethod?: "CUSTOM" | "FIREBASE" | "GDRIVE" | "ICLOUD" | "PASSKEY" | "PASSKEY_PRF" | "PASSWORD" | "UNKNOWN"
-custodian.listClients res.results?[].wallets?[].backupSharePairs?[].createdAt?: string
-custodian.listClients res.results?[].wallets?[].backupSharePairs?[].id?: string
-custodian.listClients res.results?[].wallets?[].backupSharePairs?[].status?: "completed" | "incomplete"
-custodian.listClients res.results?[].wallets?[].createdAt?: string
-custodian.listClients res.results?[].wallets?[].curve?: "ED25519" | "SECP256K1"
-custodian.listClients res.results?[].wallets?[].ejectableUntil?: null | string
-custodian.listClients res.results?[].wallets?[].id?: string
-custodian.listClients res.results?[].wallets?[].publicKey?: null | string
-custodian.listClients res.results?[].wallets?[].signingSharePairs?[].createdAt?: string
-custodian.listClients res.results?[].wallets?[].signingSharePairs?[].id?: string
-custodian.listClients res.results?[].wallets?[].signingSharePairs?[].status?: "completed" | "incomplete"
+custodian.listClients res.metadata.cursor: null | string
+custodian.listClients res.metadata.take: number
+custodian.listClients res.metadata.total: number
+custodian.listClients res.results[].createdAt: string
+custodian.listClients res.results[].custodian.id: string
+custodian.listClients res.results[].custodian.name: string
+custodian.listClients res.results[].disabledCapabilities[]: "SIGN"
+custodian.listClients res.results[].ejectedAt: null | string
+custodian.listClients res.results[].environment.id: string
+custodian.listClients res.results[].environment.name: string
+custodian.listClients res.results[].id: string
+custodian.listClients res.results[].isAccountAbstracted: false | true
+custodian.listClients res.results[].metadata.namespaces[string].address: string
+custodian.listClients res.results[].metadata.namespaces[string].curve: "ED25519" | "SECP256K1"
+custodian.listClients res.results[].wallets[].backupSharePairs[].backupMethod: "CUSTOM" | "FIREBASE" | "GDRIVE" | "ICLOUD" | "PASSKEY" | "PASSKEY_PRF" | "PASSWORD" | "UNKNOWN"
+custodian.listClients res.results[].wallets[].backupSharePairs[].createdAt: string
+custodian.listClients res.results[].wallets[].backupSharePairs[].id: string
+custodian.listClients res.results[].wallets[].backupSharePairs[].status: "completed" | "incomplete"
+custodian.listClients res.results[].wallets[].createdAt: string
+custodian.listClients res.results[].wallets[].curve: "ED25519" | "SECP256K1"
+custodian.listClients res.results[].wallets[].ejectableUntil: null | string
+custodian.listClients res.results[].wallets[].id: string
+custodian.listClients res.results[].wallets[].publicKey: null | string
+custodian.listClients res.results[].wallets[].signingSharePairs[].createdAt: string
+custodian.listClients res.results[].wallets[].signingSharePairs[].id: string
+custodian.listClients res.results[].wallets[].signingSharePairs[].status: "completed" | "incomplete"
 custodian.listClients(req?)
 custodian.listExternalAddresses req: {}
-custodian.listExternalAddresses res.data?[].address?: string
-custodian.listExternalAddresses res.data?[].createdAt?: string
-custodian.listExternalAddresses res.data?[].id?: string
-custodian.listExternalAddresses res.data?[].namespace?: "eip155" | "solana"
-custodian.listExternalAddresses res.data?[].updatedAt?: string
+custodian.listExternalAddresses res.data[].address: string
+custodian.listExternalAddresses res.data[].createdAt: string
+custodian.listExternalAddresses res.data[].id: string
+custodian.listExternalAddresses res.data[].namespace: "EIP155" | "SOLANA"
+custodian.listExternalAddresses res.data[].updatedAt: string
 custodian.listExternalAddresses(req?)
 custodian.retryAlertWebhookDeliveryEvent req.alertWebhookId: string
 custodian.retryAlertWebhookDeliveryEvent req.deliveryEventId: string
 custodian.retryAlertWebhookDeliveryEvent res: void
 custodian.retryAlertWebhookDeliveryEvent(req)
 custodian.transferAsDelegate req.amount: string
-custodian.transferAsDelegate req.chain: string
+custodian.transferAsDelegate req.chain: "base" | "base-sepolia" | "bip122:000000000019d6689c085ae165831e93-p2wpkh" | "bip122:000000000933ea01ad0ee984209779ba-p2wpkh" | "bitcoin-segwit" | "bitcoin-segwit-testnet" | "celo" | "celo-alfajores" | "eip155:1" | "eip155:10143" | "eip155:11155111" | "eip155:137" | "eip155:143" | "eip155:42220" | "eip155:44787" | "eip155:80002" | "eip155:8453" | "eip155:84532" | "ethereum" | "monad" | "monad-testnet" | "polygon" | "polygon-amoy" | "sepolia" | "solana" | "solana-devnet" | "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp" | "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1" | "stellar" | "stellar-testnet" | "stellar:pubnet" | "stellar:testnet" | "tron" | "tron-nile" | "tron-shasta" | "tron:mainnet" | "tron:nile" | "tron:shasta" | string & {}
 custodian.transferAsDelegate req.clientId: string
 custodian.transferAsDelegate req.fromAddress: string
 custodian.transferAsDelegate req.toAddress: string
 custodian.transferAsDelegate req.token: string
-custodian.transferAsDelegate res<encodedTransactions,metadata>.encodedTransactions?[]: string
-custodian.transferAsDelegate res<encodedTransactions,metadata>.metadata?.amount?: string
-custodian.transferAsDelegate res<encodedTransactions,metadata>.metadata?.amountRaw?: string
-custodian.transferAsDelegate res<encodedTransactions,metadata>.metadata?.chainId?: string
-custodian.transferAsDelegate res<encodedTransactions,metadata>.metadata?.delegateAddress?: string
-custodian.transferAsDelegate res<encodedTransactions,metadata>.metadata?.lastValidBlockHeight?: string
-custodian.transferAsDelegate res<encodedTransactions,metadata>.metadata?.needsRecipientTokenAccount?: false | true
-custodian.transferAsDelegate res<encodedTransactions,metadata>.metadata?.ownerAddress?: string
-custodian.transferAsDelegate res<encodedTransactions,metadata>.metadata?.recipientAddress?: string
-custodian.transferAsDelegate res<encodedTransactions,metadata>.metadata?.tokenAddress?: string
-custodian.transferAsDelegate res<encodedTransactions,metadata>.metadata?.tokenDecimals?: number
-custodian.transferAsDelegate res<encodedTransactions,metadata>.metadata?.tokenSymbol?: string
-custodian.transferAsDelegate res<metadata,transactions>.metadata?.amount?: string
-custodian.transferAsDelegate res<metadata,transactions>.metadata?.amountRaw?: string
-custodian.transferAsDelegate res<metadata,transactions>.metadata?.chainId?: string
-custodian.transferAsDelegate res<metadata,transactions>.metadata?.delegateAddress?: string
-custodian.transferAsDelegate res<metadata,transactions>.metadata?.ownerAddress?: string
-custodian.transferAsDelegate res<metadata,transactions>.metadata?.recipientAddress?: string
-custodian.transferAsDelegate res<metadata,transactions>.metadata?.tokenAddress?: string
-custodian.transferAsDelegate res<metadata,transactions>.metadata?.tokenDecimals?: number
-custodian.transferAsDelegate res<metadata,transactions>.metadata?.tokenSymbol?: string
-custodian.transferAsDelegate res<metadata,transactions>.transactions?[].data?: string
-custodian.transferAsDelegate res<metadata,transactions>.transactions?[].from?: string
-custodian.transferAsDelegate res<metadata,transactions>.transactions?[].to?: string
-custodian.transferAsDelegate res<metadata,transactions>.transactions?[].value?: string
+custodian.transferAsDelegate res<encodedTransactions,metadata>.encodedTransactions[]: string
+custodian.transferAsDelegate res<encodedTransactions,metadata>.metadata.amount: string
+custodian.transferAsDelegate res<encodedTransactions,metadata>.metadata.amountRaw: string
+custodian.transferAsDelegate res<encodedTransactions,metadata>.metadata.chainId: string
+custodian.transferAsDelegate res<encodedTransactions,metadata>.metadata.delegateAddress: string
+custodian.transferAsDelegate res<encodedTransactions,metadata>.metadata.lastValidBlockHeight: string
+custodian.transferAsDelegate res<encodedTransactions,metadata>.metadata.needsRecipientTokenAccount: false | true
+custodian.transferAsDelegate res<encodedTransactions,metadata>.metadata.ownerAddress: string
+custodian.transferAsDelegate res<encodedTransactions,metadata>.metadata.recipientAddress: string
+custodian.transferAsDelegate res<encodedTransactions,metadata>.metadata.tokenAddress: string
+custodian.transferAsDelegate res<encodedTransactions,metadata>.metadata.tokenDecimals: number
+custodian.transferAsDelegate res<encodedTransactions,metadata>.metadata.tokenSymbol: string
+custodian.transferAsDelegate res<metadata,transactions>.metadata.amount: string
+custodian.transferAsDelegate res<metadata,transactions>.metadata.amountRaw: string
+custodian.transferAsDelegate res<metadata,transactions>.metadata.chainId: string
+custodian.transferAsDelegate res<metadata,transactions>.metadata.delegateAddress: string
+custodian.transferAsDelegate res<metadata,transactions>.metadata.ownerAddress: string
+custodian.transferAsDelegate res<metadata,transactions>.metadata.recipientAddress: string
+custodian.transferAsDelegate res<metadata,transactions>.metadata.tokenAddress: string
+custodian.transferAsDelegate res<metadata,transactions>.metadata.tokenDecimals: number
+custodian.transferAsDelegate res<metadata,transactions>.metadata.tokenSymbol: string
+custodian.transferAsDelegate res<metadata,transactions>.transactions[].data: string
+custodian.transferAsDelegate res<metadata,transactions>.transactions[].from: string
+custodian.transferAsDelegate res<metadata,transactions>.transactions[].to: string
+custodian.transferAsDelegate res<metadata,transactions>.transactions[].value?: string
 custodian.transferAsDelegate(req)
 custodian.updateClientCapability req.capability: "SIGN"
 custodian.updateClientCapability req.clientId: string
 custodian.updateClientCapability req.disabled: false | true
-custodian.updateClientCapability res.disabledCapabilities?[]: "SIGN"
-custodian.updateClientCapability res.id?: string
+custodian.updateClientCapability res.disabledCapabilities[]: "SIGN"
+custodian.updateClientCapability res.id: string
 custodian.updateClientCapability(req)
 custodian.updateGasSponsor req.chainId: string
 custodian.updateGasSponsor req.value: string
-custodian.updateGasSponsor res.chainId?: string
-custodian.updateGasSponsor res.currentPeriod?.endsAt?: string
-custodian.updateGasSponsor res.currentPeriod?.gasAllowanceLimit?: string
-custodian.updateGasSponsor res.currentPeriod?.gasUsage?: string
-custodian.updateGasSponsor res.currentPeriod?.transactionCount?: string
+custodian.updateGasSponsor res.chainId: string
+custodian.updateGasSponsor res.currentPeriod.endsAt: string
+custodian.updateGasSponsor res.currentPeriod.gasAllowanceLimit: string
+custodian.updateGasSponsor res.currentPeriod.gasUsage: string
+custodian.updateGasSponsor res.currentPeriod.transactionCount: string
 custodian.updateGasSponsor res.gasSponsor?: null | object
-custodian.updateGasSponsor res.gasSponsor?<address,balance,balanceInBaseUnits>.address?: string
-custodian.updateGasSponsor res.gasSponsor?<address,balance,balanceInBaseUnits>.balance?: null | string
-custodian.updateGasSponsor res.gasSponsor?<address,balance,balanceInBaseUnits>.balanceInBaseUnits?: null | string
+custodian.updateGasSponsor res.gasSponsor?<address,balance,balanceInBaseUnits>.address: string
+custodian.updateGasSponsor res.gasSponsor?<address,balance,balanceInBaseUnits>.balance: null | string
+custodian.updateGasSponsor res.gasSponsor?<address,balance,balanceInBaseUnits>.balanceInBaseUnits: null | string
 custodian.updateGasSponsor(req)
 export type AlertWebhook
 export type AlertWebhookDeliveryEvent
@@ -424,7 +431,9 @@ export type BackupSharePair
 export type BitcoinTransactionResult
 export type BuildTransactionParams
 export type BuildTransactionRequest
+export type BuildTransactionResponse
 export type BuildTransactionResult
+export type Chain
 export type ClientCapability
 export type ClientDetails
 export type ClientListResponse
@@ -443,6 +452,7 @@ export type CreateWebOtpResult
 export type DelegationStatusResponse
 export type DelegationTransferEvmResponse
 export type DelegationTransferRequest
+export type DelegationTransferResponse
 export type DelegationTransferSolanaResponse
 export type DelegationsResponse
 export type DeleteExternalAddressParams
@@ -473,8 +483,6 @@ export type GetAssetsParams
 export type GetAssetsResult
 export type GetClientParams
 export type GetClientResult
-export type GetDelegationStatusParams
-export type GetDelegationStatusResult
 export type GetEjectableBackupSharesParams
 export type GetEjectableBackupSharesResult
 export type GetGasSponsorsParams
@@ -483,6 +491,8 @@ export type GetNftsParams
 export type GetNftsResult
 export type GetSolanaDelegationStatusParams
 export type GetSolanaDelegationStatusResult
+export type GetTokenDelegationsParams
+export type GetTokenDelegationsResult
 export type IntegrationsDueCreateWebhookEndpointParams
 export type IntegrationsDueCreateWebhookEndpointResult
 export type IntegrationsDueDeleteWebhookEndpointParams

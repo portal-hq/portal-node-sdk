@@ -17,6 +17,7 @@ export type ClientListResponse = components['schemas']['ClientListResponse'];
 export type CreateSessionResponse = components['schemas']['CreateSessionResponse'];
 export type WebOtpResponse = components['schemas']['WebOtpResponse'];
 export type BuildTransactionRequest = components['schemas']['BuildTransactionRequest'];
+export type BuildTransactionResponse = components['schemas']['BuildTransactionResponse'];
 export type Eip155TransactionResult = components['schemas']['Eip155TransactionResult'];
 export type SolanaTransactionResult = components['schemas']['SolanaTransactionResult'];
 export type BitcoinTransactionResult = components['schemas']['BitcoinTransactionResult'];
@@ -29,6 +30,7 @@ export type EjectableBackupSharesResponse = components['schemas']['EjectableBack
 export type DelegationStatusResponse = components['schemas']['DelegationStatusResponse'];
 export type DelegationsResponse = components['schemas']['DelegationsResponse'];
 export type DelegationTransferRequest = components['schemas']['DelegationTransferRequest'];
+export type DelegationTransferResponse = components['schemas']['DelegationTransferResponse'];
 export type DelegationTransferEvmResponse = components['schemas']['DelegationTransferEvmResponse'];
 export type DelegationTransferSolanaResponse = components['schemas']['DelegationTransferSolanaResponse'];
 export type AlertWebhook = components['schemas']['AlertWebhook'];
@@ -57,6 +59,8 @@ export type AuditEventsResponse = components['schemas']['AuditEventsResponse'];
 export type AuditEventType = components['schemas']['AuditEventType'];
 export type AuditEventTypesResponse = components['schemas']['AuditEventTypesResponse'];
 
+/** A chain's friendly name or CAIP-2 ID. Any other string is accepted too. */
+export type Chain = "ethereum" | "eip155:1" | "sepolia" | "eip155:11155111" | "base" | "eip155:8453" | "base-sepolia" | "eip155:84532" | "polygon" | "eip155:137" | "polygon-amoy" | "eip155:80002" | "celo" | "eip155:42220" | "celo-alfajores" | "eip155:44787" | "monad" | "eip155:143" | "monad-testnet" | "eip155:10143" | "solana" | "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp" | "solana-devnet" | "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1" | "tron" | "tron:mainnet" | "tron-nile" | "tron:nile" | "tron-shasta" | "tron:shasta" | "stellar" | "stellar:pubnet" | "stellar-testnet" | "stellar:testnet" | "bitcoin-segwit" | "bip122:000000000019d6689c085ae165831e93-p2wpkh" | "bitcoin-segwit-testnet" | "bip122:000000000933ea01ad0ee984209779ba-p2wpkh" | (string & {});
 export type ListClientsParams = Req<PathParams<operations['listClients']> & QueryParams<operations['listClients']>>;
 export type ListClientsResult = Res<operations['listClients']>;
 export type CreateClientParams = Req<PathParams<operations['createClient']> & QueryParams<operations['createClient']> & FlatBody<operations['createClient']>>;
@@ -65,25 +69,25 @@ export type GetClientParams = Req<PathParams<operations['getClient']> & QueryPar
 export type GetClientResult = Res<operations['getClient']>;
 export type UpdateClientCapabilityParams = Req<PathParams<operations['updateClientCapability']> & QueryParams<operations['updateClientCapability']> & FlatBody<operations['updateClientCapability']>>;
 export type UpdateClientCapabilityResult = Res<operations['updateClientCapability']>;
-export type CreateClientSessionParams = Req<PathParams<operations['createClientSession']> & QueryParams<operations['createClientSession']> & FlatBody<operations['createClientSession']>>;
+export type CreateClientSessionParams = Req<PathParams<operations['createClientSession']> & QueryParams<operations['createClientSession']>>;
 export type CreateClientSessionResult = Res<operations['createClientSession']>;
 export type CreateWebOtpParams = Req<PathParams<operations['createWebOtp']> & QueryParams<operations['createWebOtp']>>;
 export type CreateWebOtpResult = Res<operations['createWebOtp']>;
-export type BuildTransactionParams = Req<PathParams<operations['custodianBuildTransaction']> & QueryParams<operations['custodianBuildTransaction']> & FlatBody<operations['custodianBuildTransaction']>>;
+export type BuildTransactionParams = Req<Omit<PathParams<operations['custodianBuildTransaction']>, 'chain'> & { chain: Chain } & QueryParams<operations['custodianBuildTransaction']> & FlatBody<operations['custodianBuildTransaction']>>;
 export type BuildTransactionResult = Res<operations['custodianBuildTransaction']>;
-export type GetAssetsParams = Req<PathParams<operations['custodianGetAssets']> & QueryParams<operations['custodianGetAssets']>>;
+export type GetAssetsParams = Req<Omit<PathParams<operations['custodianGetAssets']>, 'chain'> & { chain: Chain } & QueryParams<operations['custodianGetAssets']>>;
 export type GetAssetsResult = Res<operations['custodianGetAssets']>;
-export type GetNftsParams = Req<PathParams<operations['custodianGetNfts']> & QueryParams<operations['custodianGetNfts']>>;
+export type GetNftsParams = Req<Omit<PathParams<operations['custodianGetNfts']>, 'chain'> & { chain: Chain } & QueryParams<operations['custodianGetNfts']>>;
 export type GetNftsResult = Res<operations['custodianGetNfts']>;
 export type EnableEjectParams = Req<PathParams<operations['enableEject']> & QueryParams<operations['enableEject']> & FlatBody<operations['enableEject']>>;
 export type EnableEjectResult = Res<operations['enableEject']>;
 export type GetEjectableBackupSharesParams = Req<PathParams<operations['getEjectableBackupShares']> & QueryParams<operations['getEjectableBackupShares']>>;
 export type GetEjectableBackupSharesResult = Res<operations['getEjectableBackupShares']>;
-export type GetSolanaDelegationStatusParams = Req<PathParams<operations['custodianGetDelegationStatus']> & QueryParams<operations['custodianGetDelegationStatus']>>;
+export type GetSolanaDelegationStatusParams = Req<Omit<PathParams<operations['custodianGetDelegationStatus']>, 'chain'> & { chain: Chain } & QueryParams<operations['custodianGetDelegationStatus']>>;
 export type GetSolanaDelegationStatusResult = Res<operations['custodianGetDelegationStatus']>;
-export type GetDelegationStatusParams = Req<PathParams<operations['custodianGetDelegations']> & QueryParams<operations['custodianGetDelegations']>>;
-export type GetDelegationStatusResult = Res<operations['custodianGetDelegations']>;
-export type TransferAsDelegateParams = Req<PathParams<operations['custodianDelegationTransfer']> & QueryParams<operations['custodianDelegationTransfer']> & FlatBody<operations['custodianDelegationTransfer']>>;
+export type GetTokenDelegationsParams = Req<Omit<PathParams<operations['custodianGetDelegations']>, 'chain'> & { chain: Chain } & QueryParams<operations['custodianGetDelegations']>>;
+export type GetTokenDelegationsResult = Res<operations['custodianGetDelegations']>;
+export type TransferAsDelegateParams = Req<Omit<PathParams<operations['custodianDelegationTransfer']>, 'chain'> & { chain: Chain } & QueryParams<operations['custodianDelegationTransfer']> & FlatBody<operations['custodianDelegationTransfer']>>;
 export type TransferAsDelegateResult = Res<operations['custodianDelegationTransfer']>;
 export type ListAlertWebhooksParams = Req<PathParams<operations['listAlertWebhooks']> & QueryParams<operations['listAlertWebhooks']>>;
 export type ListAlertWebhooksResult = Res<operations['listAlertWebhooks']>;
@@ -175,7 +179,7 @@ export class CustodianApi {
    * by the client SDK to authenticate API requests.
    */
   readonly createClientSession = (req: CreateClientSessionParams, opts?: CallOptions): Promise<CreateClientSessionResult> =>
-    request(this.#config, {"method":"POST","path":"/custodians/me/clients/{clientId}/sessions","pathParams":["clientId"],"query":[],"headers":{},"body":"flat","security":[[{"scheme":"bearerAuth","type":"bearer"}]]}, req as Record<string, unknown>, opts);
+    request(this.#config, {"method":"POST","path":"/custodians/me/clients/{clientId}/sessions","pathParams":["clientId"],"query":[],"headers":{},"body":"none","security":[[{"scheme":"bearerAuth","type":"bearer"}]]}, req as Record<string, unknown>, opts);
 
   /**
    * Create a web OTP
@@ -259,7 +263,7 @@ export class CustodianApi {
    * token, including the balance and active delegations. See the
    * delegateAddress parameter for per-chain behavior.
    */
-  readonly getDelegationStatus = (req: GetDelegationStatusParams, opts?: CallOptions): Promise<GetDelegationStatusResult> =>
+  readonly getTokenDelegations = (req: GetTokenDelegationsParams, opts?: CallOptions): Promise<GetTokenDelegationsResult> =>
     request(this.#config, {"method":"GET","path":"/custodians/me/clients/{clientId}/chains/{chain}/assets/{token}/delegations","pathParams":["clientId","chain","token"],"query":["delegateAddress"],"headers":{},"body":"none","security":[[{"scheme":"bearerAuth","type":"bearer"}]]}, req as Record<string, unknown>, opts);
 
   /**
@@ -390,14 +394,14 @@ export class CustodianApi {
        * Lists the Due webhook event types you can subscribe to.
        */
       listWebhookEventTypes: (req: IntegrationsDueListWebhookEventTypesParams = {} as IntegrationsDueListWebhookEventTypesParams, opts?: CallOptions): Promise<IntegrationsDueListWebhookEventTypesResult> =>
-        request(this.#config, {"method":"GET","path":"/custodians/me/integrations/due/webhooks/events","pathParams":[],"query":[],"headers":{},"body":"none","security":[[{"scheme":"bearerAuth","type":"bearer"}]]}, req as Record<string, unknown>, opts),
+        request(this.#config, {"method":"GET","path":"/custodians/me/integrations/due/webhook-endpoints/events","pathParams":[],"query":[],"headers":{},"body":"none","security":[[{"scheme":"bearerAuth","type":"bearer"}]]}, req as Record<string, unknown>, opts),
       /**
        * List webhook endpoints
        *
        * Lists the environment's registered Due webhook endpoints.
        */
       listWebhookEndpoints: (req: IntegrationsDueListWebhookEndpointsParams = {} as IntegrationsDueListWebhookEndpointsParams, opts?: CallOptions): Promise<IntegrationsDueListWebhookEndpointsResult> =>
-        request(this.#config, {"method":"GET","path":"/custodians/me/integrations/due/webhooks","pathParams":[],"query":[],"headers":{},"body":"none","security":[[{"scheme":"bearerAuth","type":"bearer"}]]}, req as Record<string, unknown>, opts),
+        request(this.#config, {"method":"GET","path":"/custodians/me/integrations/due/webhook-endpoints","pathParams":[],"query":[],"headers":{},"body":"none","security":[[{"scheme":"bearerAuth","type":"bearer"}]]}, req as Record<string, unknown>, opts),
       /**
        * Create webhook endpoint
        *
@@ -405,7 +409,7 @@ export class CustodianApi {
        * `publicKey` used to verify deliveries from this endpoint.
        */
       createWebhookEndpoint: (req: IntegrationsDueCreateWebhookEndpointParams, opts?: CallOptions): Promise<IntegrationsDueCreateWebhookEndpointResult> =>
-        request(this.#config, {"method":"POST","path":"/custodians/me/integrations/due/webhooks","pathParams":[],"query":[],"headers":{"idempotencyKey":"Idempotency-Key"},"body":"flat","security":[[{"scheme":"bearerAuth","type":"bearer"}]]}, req as Record<string, unknown>, opts),
+        request(this.#config, {"method":"POST","path":"/custodians/me/integrations/due/webhook-endpoints","pathParams":[],"query":[],"headers":{"idempotencyKey":"Idempotency-Key"},"body":"flat","security":[[{"scheme":"bearerAuth","type":"bearer"}]]}, req as Record<string, unknown>, opts),
       /**
        * List webhook deliveries
        *
@@ -415,28 +419,28 @@ export class CustodianApi {
        * as Due's pagination cursor to page through the history.
        */
       listWebhookEndpointEvents: (req: IntegrationsDueListWebhookEndpointEventsParams, opts?: CallOptions): Promise<IntegrationsDueListWebhookEndpointEventsResult> =>
-        request(this.#config, {"method":"GET","path":"/custodians/me/integrations/due/webhooks/{webhookId}/events","pathParams":["webhookId"],"query":[],"headers":{},"body":"none","security":[[{"scheme":"bearerAuth","type":"bearer"}]]}, req as Record<string, unknown>, opts),
+        request(this.#config, {"method":"GET","path":"/custodians/me/integrations/due/webhook-endpoints/{webhookId}/events","pathParams":["webhookId"],"query":[],"headers":{},"body":"none","security":[[{"scheme":"bearerAuth","type":"bearer"}]]}, req as Record<string, unknown>, opts),
       /**
        * Retry webhook delivery
        *
        * Re-delivers a specific webhook event.
        */
       retryWebhookEvent: (req: IntegrationsDueRetryWebhookEventParams, opts?: CallOptions): Promise<IntegrationsDueRetryWebhookEventResult> =>
-        request(this.#config, {"method":"POST","path":"/custodians/me/integrations/due/webhooks/{webhookId}/events/{eventId}/retry","pathParams":["webhookId","eventId"],"query":[],"headers":{},"body":"none","security":[[{"scheme":"bearerAuth","type":"bearer"}]]}, req as Record<string, unknown>, opts),
+        request(this.#config, {"method":"POST","path":"/custodians/me/integrations/due/webhook-endpoints/{webhookId}/events/{eventId}/retry","pathParams":["webhookId","eventId"],"query":[],"headers":{},"body":"none","security":[[{"scheme":"bearerAuth","type":"bearer"}]]}, req as Record<string, unknown>, opts),
       /**
        * Update webhook endpoint
        *
        * Updates a webhook endpoint. Send any of url, description, events, or enabled.
        */
       updateWebhookEndpoint: (req: IntegrationsDueUpdateWebhookEndpointParams, opts?: CallOptions): Promise<IntegrationsDueUpdateWebhookEndpointResult> =>
-        request(this.#config, {"method":"POST","path":"/custodians/me/integrations/due/webhooks/{webhookId}","pathParams":["webhookId"],"query":[],"headers":{},"body":"flat","security":[[{"scheme":"bearerAuth","type":"bearer"}]]}, req as Record<string, unknown>, opts),
+        request(this.#config, {"method":"POST","path":"/custodians/me/integrations/due/webhook-endpoints/{webhookId}","pathParams":["webhookId"],"query":[],"headers":{},"body":"flat","security":[[{"scheme":"bearerAuth","type":"bearer"}]]}, req as Record<string, unknown>, opts),
       /**
        * Delete webhook endpoint
        *
        * Removes a webhook endpoint.
        */
       deleteWebhookEndpoint: (req: IntegrationsDueDeleteWebhookEndpointParams, opts?: CallOptions): Promise<IntegrationsDueDeleteWebhookEndpointResult> =>
-        request(this.#config, {"method":"DELETE","path":"/custodians/me/integrations/due/webhooks/{webhookId}","pathParams":["webhookId"],"query":[],"headers":{},"body":"none","security":[[{"scheme":"bearerAuth","type":"bearer"}]]}, req as Record<string, unknown>, opts),
+        request(this.#config, {"method":"DELETE","path":"/custodians/me/integrations/due/webhook-endpoints/{webhookId}","pathParams":["webhookId"],"query":[],"headers":{},"body":"none","security":[[{"scheme":"bearerAuth","type":"bearer"}]]}, req as Record<string, unknown>, opts),
     },
   };
 

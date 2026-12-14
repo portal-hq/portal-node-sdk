@@ -33,6 +33,8 @@ Generation stops when the spec has an operation with no entry, or an entry's ope
 
 Schema names in the specs become exported types, so renaming a schema in `documentation` is a breaking change too.
 
+The "Supported chains" list in the spec's `chain` parameter description (`- \`ethereum\` (\`eip155:1\`)`) becomes the `Chain` type: each friendly name and CAIP-2 ID, plus `(string & {})` so other chains still compile. Generation stops if that list can't be read.
+
 ## Regenerating
 
 Run the "Regenerate from documentation" workflow. It copies each API's spec from `documentation` main, regenerates, and opens a PR with the surface check in its description.

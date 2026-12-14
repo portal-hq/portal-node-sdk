@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
-import { createCustodianApiClient } from '@portal-hq/node/custodian-api';
+import { describe, expect, expectTypeOf, it, vi } from 'vitest';
+import { createCustodianApiClient, type BuildTransactionParams, type Chain, type GetAssetsParams } from '@portal-hq/node/custodian-api';
 import { version } from '@portal-hq/node';
 import { fakeFetch, json } from './fake-fetch.js';
 
@@ -95,6 +95,14 @@ describe('createCustodianApiClient', () => {
     const result = await createCustodianApiClient({ apiKey, fetch }).retryAlertWebhookDeliveryEvent({ alertWebhookId: 'w1', deliveryEventId: 'd1' });
 
     expect(result).toBeUndefined();
+  });
+
+  it('types chain as the documented chains, friendly names and CAIP-2 IDs, while still accepting any string', () => {
+    expectTypeOf<Extract<Chain, 'ethereum'>>().toEqualTypeOf<'ethereum'>();
+    expectTypeOf<Extract<Chain, 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp'>>().toEqualTypeOf<'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp'>();
+    expectTypeOf<'a-chain-added-later'>().toExtend<Chain>();
+    expectTypeOf<GetAssetsParams['chain']>().toEqualTypeOf<Chain>();
+    expectTypeOf<BuildTransactionParams['chain']>().toEqualTypeOf<Chain>();
   });
 
   it('refuses to start in a browser, where the API key would be exposed', () => {

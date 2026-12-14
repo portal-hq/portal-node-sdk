@@ -488,7 +488,7 @@ export interface paths {
         patch: operations["updateGasSponsor"];
         trace?: never;
     };
-    "/custodians/me/integrations/due/webhooks/events": {
+    "/custodians/me/integrations/due/webhook-endpoints/events": {
         parameters: {
             query?: never;
             header?: never;
@@ -508,7 +508,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/custodians/me/integrations/due/webhooks": {
+    "/custodians/me/integrations/due/webhook-endpoints": {
         parameters: {
             query?: never;
             header?: never;
@@ -533,7 +533,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/custodians/me/integrations/due/webhooks/{webhookId}/events": {
+    "/custodians/me/integrations/due/webhook-endpoints/{webhookId}/events": {
         parameters: {
             query?: never;
             header?: never;
@@ -556,7 +556,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/custodians/me/integrations/due/webhooks/{webhookId}/events/{eventId}/retry": {
+    "/custodians/me/integrations/due/webhook-endpoints/{webhookId}/events/{eventId}/retry": {
         parameters: {
             query?: never;
             header?: never;
@@ -576,7 +576,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/custodians/me/integrations/due/webhooks/{webhookId}": {
+    "/custodians/me/integrations/due/webhook-endpoints/{webhookId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -660,7 +660,16 @@ export interface components {
     schemas: {
         ErrorResponse: {
             /** @description Error message describing what went wrong */
-            error?: string;
+            error: string;
+            /**
+             * @description Stable identifier for the error, in uppercase (for example `IP_NOT_ALLOWED`).
+             *     Present only on some errors. Branch on `id`, not on the `error` message.
+             */
+            id?: string;
+            /** @description Extra context for the error. Present only on some errors. */
+            details?: {
+                [key: string]: unknown;
+            };
         };
         CreateClientRequest: {
             /** @description Whether the client will use ERC-4337 Account Abstraction (AA). */
@@ -668,13 +677,13 @@ export interface components {
         };
         CreateClientResponse: {
             /** @description The new client's ID */
-            id?: string;
+            id: string;
             /** @description The client API key for SDK authentication */
-            clientApiKey?: string;
+            clientApiKey: string;
             /** @description The client session token for SDK authentication */
-            clientSessionToken?: string;
+            clientSessionToken: string;
             /** @description Whether account abstraction is enabled */
-            isAccountAbstracted?: boolean;
+            isAccountAbstracted: boolean;
         };
         /**
          * @description A capability that can be disabled for a client.
@@ -688,101 +697,105 @@ export interface components {
         };
         UpdateClientCapabilityResponse: {
             /** @description The capabilities that are disabled for this client after the update. */
-            disabledCapabilities?: components["schemas"]["ClientCapability"][];
+            disabledCapabilities: components["schemas"]["ClientCapability"][];
             /** @description Client ID */
-            id?: string;
+            id: string;
         };
         ClientDetails: {
             /**
              * Format: date-time
              * @description When the client was created
              */
-            createdAt?: string;
-            custodian?: {
-                id?: string;
-                name?: string;
+            createdAt: string;
+            custodian: {
+                id: string;
+                name: string;
             };
             /** @description The capabilities that are currently disabled for this client. */
-            disabledCapabilities?: components["schemas"]["ClientCapability"][];
+            disabledCapabilities: components["schemas"]["ClientCapability"][];
             /**
              * Format: date-time
              * @description When the client was ejected, or null
              */
-            ejectedAt?: string | null;
-            environment?: {
-                id?: string;
+            ejectedAt: string | null;
+            environment: {
+                id: string;
                 /** @description Environment name (e.g. "Development", "Production") */
-                name?: string;
+                name: string;
             };
             /** @description Client ID */
-            id?: string;
+            id: string;
             /** @description Whether the client uses account abstraction */
-            isAccountAbstracted?: boolean;
-            metadata?: {
+            isAccountAbstracted: boolean;
+            metadata: {
                 /** @description Chain-keyed map of wallet addresses and metadata. */
-                namespaces?: {
+                namespaces: {
                     [key: string]: {
-                        address?: string;
+                        address: string;
                         /** @enum {string} */
-                        curve?: "SECP256K1" | "ED25519";
+                        curve: "SECP256K1" | "ED25519";
                     };
                 };
             };
-            wallets?: components["schemas"]["Wallet"][];
+            wallets: components["schemas"]["Wallet"][];
         };
         Wallet: {
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** @enum {string} */
-            curve?: "SECP256K1" | "ED25519";
-            id?: string;
+            curve: "SECP256K1" | "ED25519";
+            id: string;
             /** Format: date-time */
-            ejectableUntil?: string | null;
+            ejectableUntil: string | null;
             /** @description JSON-stringified public key */
-            publicKey?: string | null;
-            backupSharePairs?: components["schemas"]["BackupSharePair"][];
-            signingSharePairs?: components["schemas"]["SigningSharePair"][];
+            publicKey: string | null;
+            backupSharePairs: components["schemas"]["BackupSharePair"][];
+            signingSharePairs: components["schemas"]["SigningSharePair"][];
         };
         BackupSharePair: {
             /** @enum {string} */
-            backupMethod?: "CUSTOM" | "FIREBASE" | "GDRIVE" | "ICLOUD" | "PASSWORD" | "PASSKEY" | "PASSKEY_PRF" | "UNKNOWN";
+            backupMethod: "CUSTOM" | "FIREBASE" | "GDRIVE" | "ICLOUD" | "PASSWORD" | "PASSKEY" | "PASSKEY_PRF" | "UNKNOWN";
             /** Format: date-time */
-            createdAt?: string;
-            id?: string;
+            createdAt: string;
+            id: string;
             /** @enum {string} */
-            status?: "completed" | "incomplete";
+            status: "completed" | "incomplete";
         };
         SigningSharePair: {
             /** Format: date-time */
-            createdAt?: string;
-            id?: string;
+            createdAt: string;
+            id: string;
             /** @enum {string} */
-            status?: "completed" | "incomplete";
+            status: "completed" | "incomplete";
         };
         ClientListResponse: {
-            results?: components["schemas"]["ClientDetails"][];
-            metadata?: {
+            results: components["schemas"]["ClientDetails"][];
+            metadata: {
                 /** @description Cursor for the next page */
-                cursor?: string | null;
+                cursor: string | null;
                 /** @description Number of records requested */
-                take?: number;
+                take: number;
                 /** @description Total number of clients */
-                total?: number;
+                total: number;
             };
         };
         CreateSessionResponse: {
             /** @description The client ID */
-            id?: string;
+            id: string;
             /** @description The new client session token */
-            clientSessionToken?: string;
-            isAccountAbstracted?: boolean;
+            clientSessionToken: string;
+            isAccountAbstracted: boolean;
         };
         WebOtpResponse: {
             /** @description The client ID */
-            id?: string;
+            id: string;
             /** @description The one-time password */
-            otp?: string;
+            otp: string;
         };
+        /**
+         * @description Exactly one of `amount` or `rawAmount` must be provided. They are
+         *     mutually exclusive: passing both (or neither) returns 400.
+         */
         BuildTransactionRequest: {
             /** @description The recipient's wallet address. */
             to: string;
@@ -793,100 +806,118 @@ export interface components {
              */
             token: string;
             /**
-             * @description The amount to transfer in the token's primary denomination.
-             *     Must be greater than zero.
-             */
-            amount: string;
-            /**
              * @description Solana only. When `true`, skips fee collectors whose "Let clients
              *     skip this fee" toggle is enabled. Collectors without the toggle are
              *     always charged, regardless of this flag.
              */
             skipFeeCollection?: boolean;
-        };
+        } & ({
+            /**
+             * @description The amount to transfer as a string in the token's primary
+             *     denomination. Must be greater than zero. For example, `"0.01"`
+             *     is 1 cent of USDC. For Token-2022 mints that display scaled
+             *     balances (ScaledUiAmount, InterestBearing), pass the displayed
+             *     figure. Portal converts it to base units with the mint's
+             *     decimals, then divides by the mint's current multiplier to get
+             *     the raw units that move on chain. Cannot be combined with
+             *     `rawAmount`.
+             */
+            amount: string;
+        } | {
+            /**
+             * @description The amount to transfer as a positive integer string in the
+             *     token's base units (wei, lamports, satoshis, sun, stroops). Use
+             *     instead of `amount` when your ledger is kept in base units: no
+             *     decimals or multiplier conversion is applied, so the figure
+             *     moves on chain as given. Cannot be combined with `amount`.
+             */
+            rawAmount: string;
+        });
+        /** @description The unsigned transaction. Its shape depends on the chain type. */
+        BuildTransactionResponse: components["schemas"]["Eip155TransactionResult"] | components["schemas"]["SolanaTransactionResult"] | components["schemas"]["BitcoinTransactionResult"];
         Eip155TransactionResult: {
-            transaction?: {
-                from?: string;
-                to?: string;
+            transaction: {
+                from: string;
+                to: string;
                 data?: string;
             };
-            metadata?: {
-                rawAmount?: string;
+            metadata: {
+                rawAmount: string;
                 formattedAmount?: string;
-                tokenDecimals?: number;
+                tokenDecimals: number;
                 tokenAddress?: string;
             };
         };
         SolanaTransactionResult: {
             /** @description Base64-encoded Solana transaction */
-            transaction?: string;
-            metadata?: {
-                amount?: string;
+            transaction: string;
+            metadata: {
+                amount: string;
                 mintAddress?: string;
-                lastValidBlockHeight?: string;
+                lastValidBlockHeight: string;
                 /**
-                 * @description Fee collector charges applied to this transfer, when the
-                 *     environment has fee collectors configured. See the Fee
+                 * @description Fee collector charges applied to this transfer. Empty when the
+                 *     environment has no fee collectors configured. See the Fee
                  *     collectors resource page.
                  */
-                fees?: {
+                fees: {
                     /** @description The collector's wallet address */
-                    address?: string;
+                    address: string;
                     /** @description Fee charged, in the sent token's base units */
-                    amount?: string;
+                    amount: string;
                     /** @description The fee collector's ID */
-                    collectorId?: string;
+                    collectorId: string;
                     /**
                      * @description How the fee is computed
                      * @enum {string}
                      */
-                    feeType?: "BPS" | "GAS_COST";
+                    feeType: "BPS" | "GAS_COST";
                     /** @description The configured rate in basis points */
-                    feeValue?: number;
+                    feeValue: number;
                     /** @description The collector's display name */
-                    name?: string;
+                    name: string;
                 }[];
                 /** @description Sum of all fees, in the sent token's base units */
-                totalFeeRawAmount?: string;
+                totalFeeRawAmount: string;
             };
         };
         BitcoinTransactionResult: {
-            transaction?: {
-                signatureHashes?: string[];
-                rawTxHex?: string;
-                publicKey?: string;
+            transaction: {
+                signatureHashes: string[];
+                rawTxHex: string;
+                publicKey: string;
             };
-            metadata?: {
-                chainId?: string;
-                amount?: string;
-                fromAddress?: string;
-                toAddress?: string;
-                rawAmount?: string;
-                feeInSatoshis?: string;
-                changeInSatoshis?: string;
-                tokenDecimals?: number;
-                tokenSymbol?: string;
+            metadata: {
+                chainId: string;
+                amount: string;
+                fromAddress: string;
+                toAddress: string;
+                rawAmount: string;
+                feeInSatoshis: string;
+                changeInSatoshis: string;
+                tokenDecimals: number;
+                tokenSymbol: string;
             };
         };
         AssetBalancesResponse: {
-            nativeBalance?: {
-                balance?: string;
-                decimals?: number;
-                name?: string;
-                rawBalance?: string;
-                symbol?: string;
-                metadata?: {
+            nativeBalance: {
+                balance: string;
+                decimals: number;
+                name: string;
+                rawBalance: string;
+                symbol: string;
+                metadata: {
                     logo?: string;
                     thumbnail?: string;
                 };
             };
-            tokenBalances?: {
-                balance?: string;
-                decimals?: number;
+            tokenBalances: {
+                balance: string;
+                decimals: number;
                 name?: string;
-                rawBalance?: string;
+                rawBalance: string;
                 symbol?: string;
-                metadata?: {
+                metadata: {
                     tokenAddress?: string;
                     verifiedContract?: boolean;
                     totalSupply?: string;
@@ -897,31 +928,31 @@ export interface components {
             nfts?: components["schemas"]["Nft"][];
         };
         Nft: {
-            nftId?: string;
-            name?: string;
-            description?: string;
-            imageUrl?: string;
-            chainId?: string;
-            contractAddress?: string;
-            tokenId?: string;
-            collection?: {
-                name?: string;
-                description?: string;
-                imageUrl?: string;
+            nftId: string;
+            name: string;
+            description: string;
+            imageUrl: string;
+            chainId: string;
+            contractAddress: string;
+            tokenId: string;
+            collection: {
+                name: string;
+                description: string;
+                imageUrl: string;
             };
-            lastSale?: {
+            lastSale: {
                 price?: number;
                 currency?: string;
                 /** Format: date-time */
                 date?: string;
             } | null;
-            rarity?: {
-                rank?: number;
-                score?: number;
+            rarity: {
+                rank: number | null;
+                score: number | null;
             } | null;
-            floorPrice?: {
-                price?: number;
-                currency?: string;
+            floorPrice: {
+                price: number;
+                currency: string;
             } | null;
         };
         NftListResponse: components["schemas"]["Nft"][];
@@ -939,53 +970,53 @@ export interface components {
              * Format: date-time
              * @description The timestamp until which the wallet is ejectable.
              */
-            ejectableUntil?: string;
+            ejectableUntil: string;
         };
         EjectableBackupSharesResponse: {
             /** @description The encrypted client backup share, or null if not available. */
-            encryptedClientBackupShare?: string | null;
+            encryptedClientBackupShare: string | null;
             /** @description JSON-stringified custodian backup share data. */
-            custodianBackupShare?: string;
+            custodianBackupShare: string;
         };
         DelegationStatusResponse: {
-            data?: {
+            data: {
                 /** @description The Solana address that owns the token account. */
-                ownerAddress?: string;
+                ownerAddress: string;
                 /** @description The Solana PDA of the token account. */
-                tokenAccount?: string;
+                tokenAccount: string;
                 /** @description The mint address of the SPL token. */
-                tokenMint?: string;
+                tokenMint: string;
                 tokenSymbol?: string;
                 /** @description Total balance (human-readable). */
-                balance?: string;
+                balance: string;
                 /** @description Raw balance in smallest unit. */
-                balanceRaw?: string;
+                balanceRaw: string;
                 /** @description Whether the token account has a delegate. */
-                hasDelegate?: boolean;
+                hasDelegate: boolean;
                 /** @description The delegate address, if any. */
-                delegateAddress?: string;
+                delegateAddress: string | null;
                 /** @description Amount delegated (human-readable). */
-                delegatedAmount?: string;
+                delegatedAmount: string;
                 /** @description Raw delegated amount. */
-                delegatedAmountRaw?: string;
+                delegatedAmountRaw: string;
             };
-            metadata?: {
+            metadata: {
                 /** @description CAIP-2 chain ID for Solana. */
-                chainId?: string;
+                chainId: string;
             };
         };
         DelegationsResponse: {
-            chainId?: string;
-            token?: string;
+            chainId: string;
+            token: string;
             /** @description Solana token account (Solana only). */
             tokenAccount?: string;
-            tokenAddress?: string;
-            balance?: string;
-            balanceRaw?: string;
-            delegations?: {
-                address?: string;
-                delegateAmount?: string;
-                delegateAmountRaw?: string;
+            tokenAddress: string;
+            balance: string;
+            balanceRaw: string;
+            delegations: {
+                address: string;
+                delegateAmount: string;
+                delegateAmountRaw: string;
             }[];
         };
         DelegationTransferRequest: {
@@ -996,71 +1027,73 @@ export interface components {
             /** @description The amount to transfer in the token's primary denomination. */
             amount: string;
         };
+        /** @description The unsigned delegated transfer. Its shape depends on the chain type. */
+        DelegationTransferResponse: components["schemas"]["DelegationTransferEvmResponse"] | components["schemas"]["DelegationTransferSolanaResponse"];
         DelegationTransferEvmResponse: {
-            transactions?: {
-                from?: string;
-                to?: string;
-                data?: string;
+            transactions: {
+                from: string;
+                to: string;
+                data: string;
                 value?: string;
             }[];
-            metadata?: {
-                amount?: string;
-                amountRaw?: string;
-                chainId?: string;
-                delegateAddress?: string;
-                ownerAddress?: string;
-                recipientAddress?: string;
-                tokenAddress?: string;
-                tokenSymbol?: string;
-                tokenDecimals?: number;
+            metadata: {
+                amount: string;
+                amountRaw: string;
+                chainId: string;
+                delegateAddress: string;
+                ownerAddress: string;
+                recipientAddress: string;
+                tokenAddress: string;
+                tokenSymbol: string;
+                tokenDecimals: number;
             };
         };
         DelegationTransferSolanaResponse: {
-            encodedTransactions?: string[];
-            metadata?: {
-                amount?: string;
-                amountRaw?: string;
-                chainId?: string;
-                delegateAddress?: string;
-                lastValidBlockHeight?: string;
-                needsRecipientTokenAccount?: boolean;
-                ownerAddress?: string;
-                recipientAddress?: string;
-                tokenAddress?: string;
-                tokenSymbol?: string;
-                tokenDecimals?: number;
+            encodedTransactions: string[];
+            metadata: {
+                amount: string;
+                amountRaw: string;
+                chainId: string;
+                delegateAddress: string;
+                lastValidBlockHeight: string;
+                needsRecipientTokenAccount: boolean;
+                ownerAddress: string;
+                recipientAddress: string;
+                tokenAddress: string;
+                tokenSymbol: string;
+                tokenDecimals: number;
             };
         };
         AlertWebhook: {
-            autoAddNewAddresses?: boolean;
+            autoAddNewAddresses: boolean;
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /**
              * Format: date-time
              * @description When Portal turned off the webhook. `null` while it's on.
              */
-            disabledAt?: string | null;
+            disabledAt: string | null;
             /** @description Why Portal turned off the webhook, for example `TUNNEL_DOMAIN_DELIVERY_FAILURES`. `null` while it's on. */
-            disabledReason?: string | null;
-            events?: string[];
-            id?: string;
+            disabledReason: string | null;
+            events: string[];
+            id: string;
             /** Format: date-time */
-            updatedAt?: string;
-            url?: string;
+            updatedAt: string;
+            url: string;
         };
         AlertWebhookListResponse: {
-            data?: components["schemas"]["AlertWebhook"][];
+            data: components["schemas"]["AlertWebhook"][];
         };
         AlertWebhookDeliveryEvent: {
             /** @description The unique identifier of the delivery event. Portal sends it as `metadata.deliveryEventId` in every request to your informational webhook URL, and automatic and manual retries reuse it. */
-            id?: string;
+            id: string;
             /**
              * @description The informational webhook event type.
              * @enum {string}
              */
-            type?: "EIP_155_TX_V1" | "PRE_SIGN_V1" | "SOLANA_TX_V1" | "SOLANA_TX_V2" | "SOLANA_APPROVE_V1" | "SOLANA_APPROVE_V2" | "SOLANA_REVOKE_V1" | "SOLANA_REVOKE_V2" | "SOLANA_DELEGATED_TRANSFER_V2" | "WALLET_GENERATE_V1" | "WALLET_BACKUP_V1" | "WALLET_RECOVER_V1" | "WALLET_EJECT_V1";
+            type: "EIP_155_TX_V1" | "PRE_SIGN_V1" | "SOLANA_TX_V1" | "SOLANA_TX_V2" | "SOLANA_APPROVE_V1" | "SOLANA_APPROVE_V2" | "SOLANA_REVOKE_V1" | "SOLANA_REVOKE_V2" | "SOLANA_DELEGATED_TRANSFER_V2" | "WALLET_GENERATE_V1" | "WALLET_BACKUP_V1" | "WALLET_RECOVER_V1" | "WALLET_EJECT_V1";
             /** @description The stored payload that was (or will be) POSTed to your informational webhook URL. Shape varies by `type`. Portal adds the delivery event `id` to `metadata.deliveryEventId` when it sends the request, so it doesn't appear here. */
-            event?: {
+            event: {
                 [key: string]: unknown;
             };
             /**
@@ -1071,53 +1104,53 @@ export interface components {
              *     - `REPLAYING` — a manual retry is currently in flight.
              * @enum {string}
              */
-            status?: "PENDING" | "DELIVERED" | "FAILED" | "REPLAYING";
+            status: "PENDING" | "DELIVERED" | "FAILED" | "REPLAYING";
             /**
              * Format: date-time
              * @description Timestamp of the most recent delivery attempt. `null` if no attempt has been made yet.
              */
-            sentAt?: string | null;
+            sentAt: string | null;
             /**
              * @description The number of delivery attempts that have been made for this event, including both automatic retries and manual retries.
              * @example 0
              */
-            attempts?: number;
+            attempts: number;
             /** @description Whether this is a test event sent from the Portal Admin Dashboard. */
-            isTest?: boolean;
+            isTest: boolean;
             /** @description The HTTP status code your server returned on the latest attempt. `null` if your server didn't respond. */
-            responseCode?: number | null;
+            responseCode: number | null;
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
         };
         AlertWebhookDeliveryEventsResponse: {
-            results?: components["schemas"]["AlertWebhookDeliveryEvent"][];
-            metadata?: {
-                alertWebhook?: {
-                    id?: string;
-                    url?: string;
+            results: components["schemas"]["AlertWebhookDeliveryEvent"][];
+            metadata: {
+                alertWebhook: {
+                    id: string;
+                    url: string;
                 };
                 /** @description ID of the last delivery event in this page. Pass as `cursor` on the next request to fetch the following page. `null` when there are no more results. */
-                cursor?: string | null;
-                take?: number;
-                hasMore?: boolean;
+                cursor: string | null;
+                take: number;
+                hasMore: boolean;
             };
         };
         ExternalAddress: {
-            id?: string;
+            id: string;
             /** @description The blockchain address being monitored. */
-            address?: string;
+            address: string;
             /**
              * @description The blockchain namespace of the address.
              * @enum {string}
              */
-            namespace?: "eip155" | "solana";
+            namespace: "EIP155" | "SOLANA";
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: date-time */
-            updatedAt?: string;
+            updatedAt: string;
         };
         ExternalAddressListResponse: {
-            data?: components["schemas"]["ExternalAddress"][];
+            data: components["schemas"]["ExternalAddress"][];
         };
         CreateExternalAddressRequest: {
             /** @description The blockchain address to monitor. Must be a valid address for the selected namespace. */
@@ -1131,23 +1164,23 @@ export interface components {
             namespace: "eip155" | "solana";
         };
         ExternalAddressResponse: {
-            data?: components["schemas"]["ExternalAddress"];
+            data: components["schemas"]["ExternalAddress"];
         };
         DeleteExternalAddressResponse: {
-            success?: boolean;
+            success: boolean;
         };
         GasSponsorChainResponse: {
-            chainId?: string;
-            currentPeriod?: {
-                gasAllowanceLimit?: string;
-                gasUsage?: string;
+            chainId: string;
+            currentPeriod: {
+                gasAllowanceLimit: string;
+                gasUsage: string;
                 /**
                  * @description Stringified integer count of sponsored transactions in the
                  *     current period.
                  */
-                transactionCount?: string;
+                transactionCount: string;
                 /** Format: date-time */
-                endsAt?: string;
+                endsAt: string;
             };
             /**
              * @description Only present on Solana entries. `null` when no gas sponsor has
@@ -1157,18 +1190,18 @@ export interface components {
              */
             gasSponsor?: {
                 /** @description The gas sponsor's on-chain address. */
-                address?: string;
+                address: string;
                 /**
                  * @description Human-readable native-token balance (e.g. SOL on Solana),
                  *     formatted from `balanceInBaseUnits` using the chain's
                  *     decimal precision.
                  */
-                balance?: string | null;
+                balance: string | null;
                 /**
                  * @description Stringified integer balance in the chain's base units
                  *     (lamports on Solana).
                  */
-                balanceInBaseUnits?: string | null;
+                balanceInBaseUnits: string | null;
             } | null;
         };
         GasSponsorChainsResponse: components["schemas"]["GasSponsorChainResponse"][];
@@ -1177,7 +1210,7 @@ export interface components {
             value: string;
         };
         DueWebhookEventTypesResponse: {
-            data?: string[];
+            data: string[];
         };
         DueWebhookEndpointCreateRequest: {
             /** @description HTTPS endpoint that receives webhook deliveries. */
@@ -1205,10 +1238,10 @@ export interface components {
             [key: string]: unknown;
         };
         DueWebhookEndpointResponse: {
-            data?: components["schemas"]["DueWebhookEndpoint"];
+            data: components["schemas"]["DueWebhookEndpoint"];
         };
         DueWebhookEndpointsResponse: {
-            data?: components["schemas"]["DueWebhookEndpoint"][];
+            data: components["schemas"]["DueWebhookEndpoint"][];
         };
         DueWebhookEvent: {
             id: string;
@@ -1228,11 +1261,11 @@ export interface components {
             [key: string]: unknown;
         };
         DueWebhookEventResponse: {
-            data?: components["schemas"]["DueWebhookEvent"];
+            data: components["schemas"]["DueWebhookEvent"];
         };
         DueWebhookEventsResponse: {
-            data?: {
-                items?: components["schemas"]["DueWebhookEvent"][];
+            data: {
+                items: components["schemas"]["DueWebhookEvent"][];
                 /**
                  * @description Cursor for the next page, if any. Forward it to Due as the
                  *     pagination cursor on the next request to continue paging.
@@ -1396,6 +1429,7 @@ export interface operations {
                      *               "createdAt": "2024-04-16T21:15:45.144Z",
                      *               "curve": "SECP256K1",
                      *               "id": "wallet1Id",
+                     *               "ejectableUntil": null,
                      *               "backupSharePairs": [
                      *                 {
                      *                   "backupMethod": "PASSWORD",
@@ -1547,6 +1581,7 @@ export interface operations {
                      *           "createdAt": "2024-04-16T21:15:45.144Z",
                      *           "curve": "SECP256K1",
                      *           "id": "wallet1Id",
+                     *           "ejectableUntil": null,
                      *           "backupSharePairs": [
                      *             {
                      *               "backupMethod": "PASSWORD",
@@ -1680,19 +1715,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                /**
-                 * @example {
-                 *       "isAccountAbstracted": false
-                 *     }
-                 */
-                "application/json": {
-                    /** @description Whether the client uses account abstraction. */
-                    isAccountAbstracted?: boolean;
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Session token created successfully */
             200: {
@@ -1815,13 +1838,6 @@ export interface operations {
         };
         requestBody: {
             content: {
-                /**
-                 * @example {
-                 *       "to": "0xdFd8302f44727A6348F702fF7B594f127dE3A902",
-                 *       "token": "USDC",
-                 *       "amount": "0.01"
-                 *     }
-                 */
                 "application/json": components["schemas"]["BuildTransactionRequest"];
             };
         };
@@ -1835,13 +1851,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Eip155TransactionResult"] | components["schemas"]["SolanaTransactionResult"] | components["schemas"]["BitcoinTransactionResult"];
+                    "application/json": components["schemas"]["BuildTransactionResponse"];
                 };
             };
             /**
              * @description Bad request - invalid parameters. Common causes include:
              *     - Invalid destination address format
              *     - Amount must be greater than zero
+             *     - Both or neither of `amount` and `rawAmount` provided
+             *     - `rawAmount` is not a positive integer string
              *     - Unsupported chain
              *     - Token not supported on the specified chain
              */
@@ -2020,7 +2038,13 @@ export interface operations {
                      *           "name": "Cosmic Kitties",
                      *           "description": "A collection of 10,000 unique space-faring felines.",
                      *           "imageUrl": "https://example.com/images/cosmic-kitties-logo.png"
-                     *         }
+                     *         },
+                     *         "lastSale": null,
+                     *         "rarity": {
+                     *           "rank": null,
+                     *           "score": null
+                     *         },
+                     *         "floorPrice": null
                      *       }
                      *     ]
                      */
@@ -2378,7 +2402,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DelegationTransferEvmResponse"] | components["schemas"]["DelegationTransferSolanaResponse"];
+                    "application/json": components["schemas"]["DelegationTransferResponse"];
                 };
             };
             /** @description Bad request */
@@ -2422,6 +2446,8 @@ export interface operations {
                      *         {
                      *           "autoAddNewAddresses": true,
                      *           "createdAt": "2024-12-19T19:05:04.707Z",
+                     *           "disabledAt": null,
+                     *           "disabledReason": null,
                      *           "events": [
                      *             "EIP_155_TX_V1"
                      *           ],
@@ -2523,6 +2549,8 @@ export interface operations {
                      *           "status": "DELIVERED",
                      *           "sentAt": "2025-01-20T10:30:00.000Z",
                      *           "attempts": 1,
+                     *           "isTest": false,
+                     *           "responseCode": 200,
                      *           "createdAt": "2025-01-20T10:29:58.000Z"
                      *         },
                      *         {
@@ -2546,6 +2574,8 @@ export interface operations {
                      *           "status": "FAILED",
                      *           "sentAt": "2025-01-20T11:05:12.000Z",
                      *           "attempts": 10,
+                     *           "isTest": false,
+                     *           "responseCode": 500,
                      *           "createdAt": "2025-01-20T11:00:00.000Z"
                      *         }
                      *       ],
