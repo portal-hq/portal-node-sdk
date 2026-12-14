@@ -834,16 +834,26 @@ export interface components {
             rawAmount: string;
         });
         /** @description The unsigned transaction. Its shape depends on the chain type. */
-        BuildTransactionResponse: components["schemas"]["Eip155TransactionResult"] | components["schemas"]["SolanaTransactionResult"] | components["schemas"]["BitcoinTransactionResult"];
+        BuildTransactionResponse: components["schemas"]["Eip155TransactionResult"] | components["schemas"]["SolanaTransactionResult"] | components["schemas"]["BitcoinTransactionResult"] | components["schemas"]["TronTransactionResult"] | components["schemas"]["StellarTransactionResult"];
         Eip155TransactionResult: {
             transaction: {
                 from: string;
+                /** @description The recipient for a native transfer, the token contract for a token transfer. */
                 to: string;
+                /** @description The encoded `transfer` call. Present on token transfers. */
                 data?: string;
+                /** @description The amount in wei, as a hex string. Present on native transfers. */
+                value?: string;
             };
             metadata: {
+                /** @description The amount in the token's primary denomination. */
+                amount: string;
+                fromAddress: string;
+                /** @description The recipient's address. */
+                toAddress: string;
+                /** @description Present on native transfers and on Celo token transfers. */
+                tokenSymbol?: string;
                 rawAmount: string;
-                formattedAmount?: string;
                 tokenDecimals: number;
                 tokenAddress?: string;
             };
@@ -852,8 +862,27 @@ export interface components {
             /** @description Base64-encoded Solana transaction */
             transaction: string;
             metadata: {
+                /** @description The amount in the token's primary denomination. */
                 amount: string;
-                mintAddress?: string;
+                fromAddress: string;
+                toAddress: string;
+                /** @description The amount in base units (lamports or token base units). This is what moves on chain. */
+                rawAmount: string;
+                /** @description The token's mint address. Present on SPL and Token-2022 transfers, absent on native SOL transfers. */
+                tokenMintAddress?: string;
+                /** @description `SOL` on native SOL transfers. Absent on token transfers. */
+                tokenSymbol?: string;
+                tokenDecimals: number;
+                /** @description The program that moves the funds (System Program for SOL, Token Program or Token-2022 Program for tokens). */
+                tokenProgramId: string;
+                /** @description Names of the mint's Token-2022 extensions (for example `TransferFeeConfig`). Empty for SOL and SPL tokens. */
+                tokenExtensions: string[];
+                /**
+                 * @description Present when the mint displays balances scaled from raw units
+                 *     (Token-2022 ScaledUiAmount or InterestBearing). `amount` is the
+                 *     displayed figure and `rawAmount` is what moves on chain.
+                 */
+                uiAmountMultiplier?: string;
                 lastValidBlockHeight: string;
                 /**
                  * @description Fee collector charges applied to this transfer. Empty when the
@@ -879,6 +908,10 @@ export interface components {
                 }[];
                 /** @description Sum of all fees, in the sent token's base units */
                 totalFeeRawAmount: string;
+                /** @description The unsigned transaction, base64-encoded. Same value as `transaction`. */
+                serializedTransactionBase64Encoded: string;
+                /** @description The unsigned transaction, base58-encoded. */
+                serializedTransactionBase58Encoded: string;
             };
         };
         BitcoinTransactionResult: {
@@ -897,6 +930,46 @@ export interface components {
                 changeInSatoshis: string;
                 tokenDecimals: number;
                 tokenSymbol: string;
+            };
+        };
+        TronTransactionResult: {
+            transaction: {
+                /** @description The serialized transaction `raw_data`, base64-encoded. Sign this. */
+                id: string;
+                /** @description CAIP-2 chain ID of the network (for example `tron:mainnet`). */
+                network: string;
+            };
+            metadata: {
+                /** @description The amount in the token's primary denomination. */
+                amount: string;
+                /** @description Sender address, base58-encoded. */
+                fromAddress: string;
+                /** @description Recipient address, base58-encoded. */
+                toAddress: string;
+                /** @description `TRX` or the TRC-20 token symbol (for example `USDT`). */
+                tokenSymbol: string;
+                /** @description TRC-20 contract address. Null for native TRX. */
+                contractAddress: string | null;
+            };
+        };
+        StellarTransactionResult: {
+            transaction: {
+                /** @description The unsigned transaction envelope, XDR-encoded. */
+                xdr: string;
+                /** @description The Stellar network passphrase to sign with. */
+                networkPassphrase: string;
+            };
+            metadata: {
+                /** @description The amount in the asset's primary denomination. */
+                amount: string;
+                fromAddress: string;
+                toAddress: string;
+                /** @description `XLM` or the asset code (for example `USDC`). */
+                assetCode: string;
+                /** @description Issuer account of the asset. Null for native XLM. */
+                assetIssuer: string | null;
+                /** @description Same value as `amount`. Stellar payment amounts are decimal strings. */
+                rawAmount: string;
             };
         };
         AssetBalancesResponse: {
@@ -1034,7 +1107,6 @@ export interface components {
                 from: string;
                 to: string;
                 data: string;
-                value?: string;
             }[];
             metadata: {
                 amount: string;

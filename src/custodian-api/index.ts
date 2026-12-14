@@ -1,4 +1,16 @@
-import { CustodianApi } from './generated/custodian-api.js';
+import {
+  CustodianApi,
+  type BitcoinTransactionResult,
+  type BuildTransactionParams,
+  type BuildTransactionResult,
+  type Chain,
+  type ChainIds,
+  type Eip155TransactionResult,
+  type SolanaTransactionResult,
+  type StellarTransactionResult,
+  type TronTransactionResult,
+} from './generated/custodian-api.js';
+import type { CallOptions } from '../runtime.js';
 
 export type * from './generated/custodian-api.js';
 export type { CallOptions } from '../runtime.js';
@@ -23,7 +35,32 @@ export type CustodianApiClientOptions = {
 };
 
 /** Every Custodian API operation, as one method each. */
-export type CustodianApiClient = CustodianApi;
+export type CustodianApiClient = Omit<CustodianApi, 'buildTransaction'> & {
+  /**
+   * Builds an unsigned transaction. The result's shape follows the chain family of `chain`; for a chain the SDK
+   * doesn't know, it can be any of them.
+   */
+  buildTransaction<C extends Chain>(req: BuildTransactionParams & { chain: C }, opts?: CallOptions): Promise<BuildTransactionResultFor<C>>;
+};
+
+// The transaction `buildTransaction` returns for each chain family (the CAIP-2 namespace).
+type BuildTransactionResults = {
+  eip155: Eip155TransactionResult;
+  solana: SolanaTransactionResult;
+  bip122: BitcoinTransactionResult;
+  tron: TronTransactionResult;
+  stellar: StellarTransactionResult;
+};
+type NamespaceOf<C> = (C extends keyof ChainIds ? ChainIds[C] : C) extends `${infer N}:${string}` ? N : never;
+
+/** What `buildTransaction` returns for `chain` C: one chain family's shape, or every shape for a chain the SDK doesn't know. */
+export type BuildTransactionResultFor<C extends Chain> = string extends C
+  ? BuildTransactionResult
+  : [NamespaceOf<C>] extends [never]
+    ? BuildTransactionResult
+    : [NamespaceOf<C>] extends [keyof BuildTransactionResults]
+      ? BuildTransactionResults[NamespaceOf<C>]
+      : BuildTransactionResult;
 
 /** Creates a Custodian API client that authenticates with your Portal API Key. */
 export function createCustodianApiClient(options: CustodianApiClientOptions): CustodianApiClient {
@@ -34,7 +71,7 @@ export function createCustodianApiClient(options: CustodianApiClientOptions): Cu
       'createCustodianApiClient: refusing to run in a browser, where your Portal API Key would be exposed. Call the Custodian API from your server. For browser-like test environments, pass `dangerouslyAllowBrowser: true`.',
     );
   }
-  return new CustodianApi(config);
+  return new CustodianApi(config) as CustodianApiClient;
 }
 
 // A page has `window` and `document`; a browser Web Worker has neither but defines `importScripts`, which Node, Bun,

@@ -11,8 +11,11 @@ custodian.buildTransaction req<chain,clientId,rawAmount,skipFeeCollection,to,tok
 custodian.buildTransaction req<chain,clientId,rawAmount,skipFeeCollection,to,token>.to: string
 custodian.buildTransaction req<chain,clientId,rawAmount,skipFeeCollection,to,token>.token: string
 custodian.buildTransaction res<metadata,transaction>.metadata.amount: string
+custodian.buildTransaction res<metadata,transaction>.metadata.assetCode: string
+custodian.buildTransaction res<metadata,transaction>.metadata.assetIssuer: null | string
 custodian.buildTransaction res<metadata,transaction>.metadata.chainId: string
 custodian.buildTransaction res<metadata,transaction>.metadata.changeInSatoshis: string
+custodian.buildTransaction res<metadata,transaction>.metadata.contractAddress: null | string
 custodian.buildTransaction res<metadata,transaction>.metadata.feeInSatoshis: string
 custodian.buildTransaction res<metadata,transaction>.metadata.fees[].address: string
 custodian.buildTransaction res<metadata,transaction>.metadata.fees[].amount: string
@@ -20,22 +23,32 @@ custodian.buildTransaction res<metadata,transaction>.metadata.fees[].collectorId
 custodian.buildTransaction res<metadata,transaction>.metadata.fees[].feeType: "BPS" | "GAS_COST"
 custodian.buildTransaction res<metadata,transaction>.metadata.fees[].feeValue: number
 custodian.buildTransaction res<metadata,transaction>.metadata.fees[].name: string
-custodian.buildTransaction res<metadata,transaction>.metadata.formattedAmount?: string
 custodian.buildTransaction res<metadata,transaction>.metadata.fromAddress: string
 custodian.buildTransaction res<metadata,transaction>.metadata.lastValidBlockHeight: string
-custodian.buildTransaction res<metadata,transaction>.metadata.mintAddress?: string
 custodian.buildTransaction res<metadata,transaction>.metadata.rawAmount: string
+custodian.buildTransaction res<metadata,transaction>.metadata.serializedTransactionBase58Encoded: string
+custodian.buildTransaction res<metadata,transaction>.metadata.serializedTransactionBase64Encoded: string
 custodian.buildTransaction res<metadata,transaction>.metadata.toAddress: string
 custodian.buildTransaction res<metadata,transaction>.metadata.tokenAddress?: string
 custodian.buildTransaction res<metadata,transaction>.metadata.tokenDecimals: number
+custodian.buildTransaction res<metadata,transaction>.metadata.tokenExtensions[]: string
+custodian.buildTransaction res<metadata,transaction>.metadata.tokenMintAddress?: string
+custodian.buildTransaction res<metadata,transaction>.metadata.tokenProgramId: string
 custodian.buildTransaction res<metadata,transaction>.metadata.tokenSymbol: string
+custodian.buildTransaction res<metadata,transaction>.metadata.tokenSymbol?: string
 custodian.buildTransaction res<metadata,transaction>.metadata.totalFeeRawAmount: string
+custodian.buildTransaction res<metadata,transaction>.metadata.uiAmountMultiplier?: string
 custodian.buildTransaction res<metadata,transaction>.transaction.data?: string
 custodian.buildTransaction res<metadata,transaction>.transaction.from: string
+custodian.buildTransaction res<metadata,transaction>.transaction.id: string
+custodian.buildTransaction res<metadata,transaction>.transaction.network: string
+custodian.buildTransaction res<metadata,transaction>.transaction.networkPassphrase: string
 custodian.buildTransaction res<metadata,transaction>.transaction.publicKey: string
 custodian.buildTransaction res<metadata,transaction>.transaction.rawTxHex: string
 custodian.buildTransaction res<metadata,transaction>.transaction.signatureHashes[]: string
 custodian.buildTransaction res<metadata,transaction>.transaction.to: string
+custodian.buildTransaction res<metadata,transaction>.transaction.value?: string
+custodian.buildTransaction res<metadata,transaction>.transaction.xdr: string
 custodian.buildTransaction res<metadata,transaction>.transaction: string
 custodian.buildTransaction(req)
 custodian.createClient req.isAccountAbstracted?: false | true
@@ -398,7 +411,6 @@ custodian.transferAsDelegate res<metadata,transactions>.metadata.tokenSymbol: st
 custodian.transferAsDelegate res<metadata,transactions>.transactions[].data: string
 custodian.transferAsDelegate res<metadata,transactions>.transactions[].from: string
 custodian.transferAsDelegate res<metadata,transactions>.transactions[].to: string
-custodian.transferAsDelegate res<metadata,transactions>.transactions[].value?: string
 custodian.transferAsDelegate(req)
 custodian.updateClientCapability req.capability: "SIGN"
 custodian.updateClientCapability req.clientId: string
@@ -434,6 +446,7 @@ export type BuildTransactionRequest
 export type BuildTransactionResponse
 export type BuildTransactionResult
 export type Chain
+export type ChainIds
 export type ClientCapability
 export type ClientDetails
 export type ClientListResponse
@@ -525,8 +538,10 @@ export type RetryAlertWebhookDeliveryEventParams
 export type RetryAlertWebhookDeliveryEventResult
 export type SigningSharePair
 export type SolanaTransactionResult
+export type StellarTransactionResult
 export type TransferAsDelegateParams
 export type TransferAsDelegateResult
+export type TronTransactionResult
 export type UpdateClientCapabilityParams
 export type UpdateClientCapabilityRequest
 export type UpdateClientCapabilityResponse

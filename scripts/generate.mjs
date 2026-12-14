@@ -42,6 +42,7 @@ const doc = (op, pad) => {
 // `chain` path parameters list their supported chains in the description (`- \`ethereum\` (\`eip155:1\`)`). They become a
 // `Chain` union for autocomplete, plus `(string & {})` so chains added later still compile.
 const chains = new Set();
+const chainIds = new Map(); // friendly name -> CAIP-2 ID
 let usesChain = false;
 
 const types = [];
@@ -102,7 +103,10 @@ for (const [urlPath, item] of Object.entries(spec.paths)) {
     const chainParam = params.find((p) => p.in === 'path' && p.name === 'chain');
     if (chainParam) {
       usesChain = true;
-      for (const [, name, id] of (chainParam.description ?? '').matchAll(/^- `([^`]+)` \(`([^`]+)`\)/gm)) chains.add(name).add(id);
+      for (const [, name, id] of (chainParam.description ?? '').matchAll(/^- `([^`]+)` \(`([^`]+)`\)/gm)) {
+        chains.add(name).add(id);
+        chainIds.set(name, id);
+      }
     }
     const pathType = chainParam ? `Omit<PathParams<${Op}>, 'chain'> & { chain: Chain }` : `PathParams<${Op}>`;
     const reqParts = [pathType, `QueryParams<${Op}>`, body === 'flat' ? `FlatBody<${Op}>` : body === 'key' ? `KeyBody<${Op}>` : null].filter(Boolean);
@@ -136,7 +140,12 @@ if (problems.length) {
 }
 
 const schemaNames = Object.keys(spec.components?.schemas ?? {}).filter((n) => used.has(n));
-const chainType = usesChain ? [`/** A chain's friendly name or CAIP-2 ID. Any other string is accepted too. */\nexport type Chain = ${[...chains].map((c) => JSON.stringify(c)).join(' | ')} | (string & {});`] : [];
+const chainType = usesChain
+  ? [
+      `/** A chain's friendly name or CAIP-2 ID. Any other string is accepted too. */\nexport type Chain = ${[...chains].map((c) => JSON.stringify(c)).join(' | ')} | (string & {});`,
+      `/** Each documented chain's friendly name and its CAIP-2 ID. */\nexport type ChainIds = { ${[...chainIds].map(([n, id]) => `${JSON.stringify(n)}: ${JSON.stringify(id)}`).join('; ')} };`,
+    ]
+  : [];
 const clash = [...types, ...chainType].map((t) => t.split('\n').at(-1).split(' ')[2]).filter((n) => schemaNames.includes(n));
 if (clash.length) {
   console.error(`${api}: generation stopped\n  - operation types clash with schema names: ${clash.join(', ')}`);

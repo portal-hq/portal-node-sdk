@@ -421,8 +421,10 @@ paths:
                       to: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
                       data: "0xa9059cbb000000000000000000000000dfd8302f44727a6348f702ff7b594f127de3a9020000000000000000000000000000000000000000000000000000000000002710"
                     metadata:
+                      amount: "0.01"
+                      fromAddress: "0x21d8d1d2d9907c051670d8c9a80bd2192d273f8d"
+                      toAddress: "0xdFd8302f44727A6348F702fF7B594f127dE3A902"
                       rawAmount: "10000"
-                      formattedAmount: "0.01"
                       tokenDecimals: 6
                       tokenAddress: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
                 solana:
@@ -431,10 +433,18 @@ paths:
                     transaction: "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAUIdDKlh5tOZP..."
                     metadata:
                       amount: "0.01"
-                      mintAddress: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+                      fromAddress: "8wJ4P2mZ4qRk1XzvT9dXQb6bLr3H5nYt2cVf7sKuGm1A"
+                      toAddress: "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin"
+                      rawAmount: "10000"
+                      tokenMintAddress: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+                      tokenDecimals: 6
+                      tokenProgramId: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+                      tokenExtensions: []
                       lastValidBlockHeight: "259030944"
                       fees: []
                       totalFeeRawAmount: "0"
+                      serializedTransactionBase64Encoded: "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAUIdDKlh5tOZP..."
+                      serializedTransactionBase58Encoded: "4c5ErVEQWyXMS7yGF2TJaJBf7Vk3bkdaXx6LrCS3xkeLUPWnJMde1CmjFFxEEwbwLjX6N2u2RNpNFhTP..."
                 bitcoin:
                   summary: Bitcoin
                   value:
@@ -454,6 +464,31 @@ paths:
                       changeInSatoshis: "4584"
                       tokenDecimals: 8
                       tokenSymbol: "BTC"
+                tron:
+                  summary: Tron
+                  value:
+                    transaction:
+                      id: "CgKj5SIIbYQ3qLlsc0dAqNi4rqqyM1qtAQgfEqgBCjF0eXBlLmdvb2dsZWFwaXMuY29tL3Byb3RvY29sLlRyaWdnZXJTbWFydENvbnRyYWN0..."
+                      network: "tron:mainnet"
+                    metadata:
+                      amount: "1"
+                      fromAddress: "TJRabPrwbZy45sbavfcjinPJC18kjpRTv8"
+                      toAddress: "TN3W4H6rK2ce4vX9YnFQHwKENnHjoxb3m9"
+                      tokenSymbol: "USDT"
+                      contractAddress: "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"
+                stellar:
+                  summary: Stellar
+                  value:
+                    transaction:
+                      xdr: "AAAAAgAAAABexSIg06FtXzmFBQQtHZsrnyWxUzmthkBEhs/ktoeVYgAAAGQAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAABAAAAAA..."
+                      networkPassphrase: "Public Global Stellar Network ; September 2015"
+                    metadata:
+                      amount: "10"
+                      fromAddress: "GBPMKIRA2OQW2XZZQUCQILI5TMVZ6JNRKM423BSAISDM7ZFWQ6KWEBC4"
+                      toAddress: "GDQJUTQYK2MQX2VGDR2FYWLIYAQIEGXTQVTFEMGH2BEWFG4BRUY4CKI7"
+                      assetCode: "USDC"
+                      assetIssuer: "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN"
+                      rawAmount: "10"
         "400":
           description: |
             Bad request - invalid parameters. Common causes include:
@@ -971,7 +1006,6 @@ paths:
                       - from: "0x1234567890abcdef1234567890abcdef12345678"
                         to: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
                         data: "0x23b872dd..."
-                        value: "0x0"
                     metadata:
                       amount: "100.0"
                       amountRaw: "100000000"
@@ -2789,6 +2823,8 @@ components:
         - $ref: "#/components/schemas/Eip155TransactionResult"
         - $ref: "#/components/schemas/SolanaTransactionResult"
         - $ref: "#/components/schemas/BitcoinTransactionResult"
+        - $ref: "#/components/schemas/TronTransactionResult"
+        - $ref: "#/components/schemas/StellarTransactionResult"
 
     Eip155TransactionResult:
       type: object
@@ -2806,17 +2842,34 @@ components:
               type: string
             to:
               type: string
+              description: The recipient for a native transfer, the token contract for a token transfer.
             data:
               type: string
+              description: The encoded `transfer` call. Present on token transfers.
+            value:
+              type: string
+              description: The amount in wei, as a hex string. Present on native transfers.
         metadata:
           type: object
           required:
+            - amount
+            - fromAddress
+            - toAddress
             - rawAmount
             - tokenDecimals
           properties:
-            rawAmount:
+            amount:
               type: string
-            formattedAmount:
+              description: The amount in the token's primary denomination.
+            fromAddress:
+              type: string
+            toAddress:
+              type: string
+              description: The recipient's address.
+            tokenSymbol:
+              type: string
+              description: Present on native transfers and on Celo token transfers.
+            rawAmount:
               type: string
             tokenDecimals:
               type: integer
@@ -2836,14 +2889,50 @@ components:
           type: object
           required:
             - amount
+            - fromAddress
+            - toAddress
+            - rawAmount
+            - tokenDecimals
+            - tokenProgramId
+            - tokenExtensions
             - lastValidBlockHeight
             - fees
             - totalFeeRawAmount
+            - serializedTransactionBase64Encoded
+            - serializedTransactionBase58Encoded
           properties:
             amount:
               type: string
-            mintAddress:
+              description: The amount in the token's primary denomination.
+            fromAddress:
               type: string
+            toAddress:
+              type: string
+            rawAmount:
+              type: string
+              description: The amount in base units (lamports or token base units). This is what moves on chain.
+            tokenMintAddress:
+              type: string
+              description: The token's mint address. Present on SPL and Token-2022 transfers, absent on native SOL transfers.
+            tokenSymbol:
+              type: string
+              description: "`SOL` on native SOL transfers. Absent on token transfers."
+            tokenDecimals:
+              type: integer
+            tokenProgramId:
+              type: string
+              description: The program that moves the funds (System Program for SOL, Token Program or Token-2022 Program for tokens).
+            tokenExtensions:
+              type: array
+              description: Names of the mint's Token-2022 extensions (for example `TransferFeeConfig`). Empty for SOL and SPL tokens.
+              items:
+                type: string
+            uiAmountMultiplier:
+              type: string
+              description: |
+                Present when the mint displays balances scaled from raw units
+                (Token-2022 ScaledUiAmount or InterestBearing). `amount` is the
+                displayed figure and `rawAmount` is what moves on chain.
             lastValidBlockHeight:
               type: string
             fees:
@@ -2884,6 +2973,12 @@ components:
             totalFeeRawAmount:
               type: string
               description: Sum of all fees, in the sent token's base units
+            serializedTransactionBase64Encoded:
+              type: string
+              description: The unsigned transaction, base64-encoded. Same value as `transaction`.
+            serializedTransactionBase58Encoded:
+              type: string
+              description: The unsigned transaction, base58-encoded.
 
     BitcoinTransactionResult:
       type: object
@@ -2937,6 +3032,98 @@ components:
               type: integer
             tokenSymbol:
               type: string
+
+    TronTransactionResult:
+      type: object
+      required:
+        - transaction
+        - metadata
+      properties:
+        transaction:
+          type: object
+          required:
+            - id
+            - network
+          properties:
+            id:
+              type: string
+              description: The serialized transaction `raw_data`, base64-encoded. Sign this.
+            network:
+              type: string
+              description: CAIP-2 chain ID of the network (for example `tron:mainnet`).
+        metadata:
+          type: object
+          required:
+            - amount
+            - fromAddress
+            - toAddress
+            - tokenSymbol
+            - contractAddress
+          properties:
+            amount:
+              type: string
+              description: The amount in the token's primary denomination.
+            fromAddress:
+              type: string
+              description: Sender address, base58-encoded.
+            toAddress:
+              type: string
+              description: Recipient address, base58-encoded.
+            tokenSymbol:
+              type: string
+              description: "`TRX` or the TRC-20 token symbol (for example `USDT`)."
+            contractAddress:
+              type:
+                - string
+                - "null"
+              description: TRC-20 contract address. Null for native TRX.
+
+    StellarTransactionResult:
+      type: object
+      required:
+        - transaction
+        - metadata
+      properties:
+        transaction:
+          type: object
+          required:
+            - xdr
+            - networkPassphrase
+          properties:
+            xdr:
+              type: string
+              description: The unsigned transaction envelope, XDR-encoded.
+            networkPassphrase:
+              type: string
+              description: The Stellar network passphrase to sign with.
+        metadata:
+          type: object
+          required:
+            - amount
+            - fromAddress
+            - toAddress
+            - assetCode
+            - assetIssuer
+            - rawAmount
+          properties:
+            amount:
+              type: string
+              description: The amount in the asset's primary denomination.
+            fromAddress:
+              type: string
+            toAddress:
+              type: string
+            assetCode:
+              type: string
+              description: "`XLM` or the asset code (for example `USDC`)."
+            assetIssuer:
+              type:
+                - string
+                - "null"
+              description: Issuer account of the asset. Null for native XLM.
+            rawAmount:
+              type: string
+              description: Same value as `amount`. Stellar payment amounts are decimal strings.
 
     EvaluateTransactionRequest:
       description: The transaction to evaluate. Its shape depends on the chain type.
@@ -3382,8 +3569,6 @@ components:
               to:
                 type: string
               data:
-                type: string
-              value:
                 type: string
         metadata:
           type: object

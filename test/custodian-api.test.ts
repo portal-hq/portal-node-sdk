@@ -1,5 +1,17 @@
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
-import { createCustodianApiClient, type BuildTransactionParams, type Chain, type GetAssetsParams } from '@portal-hq/node/custodian-api';
+import {
+  createCustodianApiClient,
+  type BitcoinTransactionResult,
+  type BuildTransactionParams,
+  type BuildTransactionResult,
+  type BuildTransactionResultFor,
+  type Chain,
+  type Eip155TransactionResult,
+  type GetAssetsParams,
+  type SolanaTransactionResult,
+  type StellarTransactionResult,
+  type TronTransactionResult,
+} from '@portal-hq/node/custodian-api';
 import { version } from '@portal-hq/node';
 import { fakeFetch, json } from './fake-fetch.js';
 
@@ -103,6 +115,31 @@ describe('createCustodianApiClient', () => {
     expectTypeOf<'a-chain-added-later'>().toExtend<Chain>();
     expectTypeOf<GetAssetsParams['chain']>().toEqualTypeOf<Chain>();
     expectTypeOf<BuildTransactionParams['chain']>().toEqualTypeOf<Chain>();
+  });
+
+  it('narrows the buildTransaction result to the chain the call names', async () => {
+    const evm = { transaction: { from: '0xa', to: '0xb', data: '0x' }, metadata: { amount: '1', rawAmount: '1', fromAddress: '0xa', toAddress: '0xb', tokenDecimals: 18, tokenAddress: '0x0' } };
+    const { fetch } = fakeFetch(json(evm), json(evm));
+    const custodian = createCustodianApiClient({ apiKey, fetch });
+
+    const byName = await custodian.buildTransaction({ clientId: 'c1', chain: 'ethereum', to: '0xb', token: 'NATIVE', amount: '1' });
+    const byId = await custodian.buildTransaction({ clientId: 'c1', chain: 'eip155:1', to: '0xb', token: 'NATIVE', amount: '1' });
+
+    expect(byName.transaction.to).toBe('0xb');
+    expect(byId.transaction.to).toBe('0xb');
+    expectTypeOf(byName).toEqualTypeOf<Eip155TransactionResult>();
+    expectTypeOf(byId).toEqualTypeOf<Eip155TransactionResult>();
+  });
+
+  it('types the buildTransaction result per chain family, and as every shape for other chains', () => {
+    expectTypeOf<BuildTransactionResultFor<'solana-devnet'>>().toEqualTypeOf<SolanaTransactionResult>();
+    expectTypeOf<BuildTransactionResultFor<'bitcoin-segwit'>>().toEqualTypeOf<BitcoinTransactionResult>();
+    expectTypeOf<BuildTransactionResultFor<'tron-nile'>>().toEqualTypeOf<TronTransactionResult>();
+    expectTypeOf<BuildTransactionResultFor<'stellar:testnet'>>().toEqualTypeOf<StellarTransactionResult>();
+    expectTypeOf<BuildTransactionResultFor<'eip155:42161'>>().toEqualTypeOf<Eip155TransactionResult>();
+    expectTypeOf<BuildTransactionResultFor<'ethereum' | 'solana'>>().toEqualTypeOf<Eip155TransactionResult | SolanaTransactionResult>();
+    expectTypeOf<BuildTransactionResultFor<'a-chain-added-later'>>().toEqualTypeOf<BuildTransactionResult>();
+    expectTypeOf<BuildTransactionResultFor<Chain>>().toEqualTypeOf<BuildTransactionResult>();
   });
 
   it('refuses to start in a browser, where the API key would be exposed', () => {

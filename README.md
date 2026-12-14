@@ -25,6 +25,7 @@ const { id, clientApiKey } = await custodian.createClient();
 // Every operation takes one object with its path, query and body fields.
 const client = await custodian.getClient({ clientId: id! });
 const page = await custodian.listClients({ take: 50 });
+// `chain` autocompletes, and the result's type follows it: here an EVM transaction, so `tx.transaction.to` is typed.
 const tx = await custodian.buildTransaction({ clientId: id!, chain: 'eip155:11155111', to: '0x…', token: 'NATIVE', amount: '0.01' });
 
 // Partner integrations are grouped by partner.

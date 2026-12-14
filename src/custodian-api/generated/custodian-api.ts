@@ -21,6 +21,8 @@ export type BuildTransactionResponse = components['schemas']['BuildTransactionRe
 export type Eip155TransactionResult = components['schemas']['Eip155TransactionResult'];
 export type SolanaTransactionResult = components['schemas']['SolanaTransactionResult'];
 export type BitcoinTransactionResult = components['schemas']['BitcoinTransactionResult'];
+export type TronTransactionResult = components['schemas']['TronTransactionResult'];
+export type StellarTransactionResult = components['schemas']['StellarTransactionResult'];
 export type AssetBalancesResponse = components['schemas']['AssetBalancesResponse'];
 export type Nft = components['schemas']['Nft'];
 export type NftListResponse = components['schemas']['NftListResponse'];
@@ -61,6 +63,8 @@ export type AuditEventTypesResponse = components['schemas']['AuditEventTypesResp
 
 /** A chain's friendly name or CAIP-2 ID. Any other string is accepted too. */
 export type Chain = "ethereum" | "eip155:1" | "sepolia" | "eip155:11155111" | "base" | "eip155:8453" | "base-sepolia" | "eip155:84532" | "polygon" | "eip155:137" | "polygon-amoy" | "eip155:80002" | "celo" | "eip155:42220" | "celo-alfajores" | "eip155:44787" | "monad" | "eip155:143" | "monad-testnet" | "eip155:10143" | "solana" | "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp" | "solana-devnet" | "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1" | "tron" | "tron:mainnet" | "tron-nile" | "tron:nile" | "tron-shasta" | "tron:shasta" | "stellar" | "stellar:pubnet" | "stellar-testnet" | "stellar:testnet" | "bitcoin-segwit" | "bip122:000000000019d6689c085ae165831e93-p2wpkh" | "bitcoin-segwit-testnet" | "bip122:000000000933ea01ad0ee984209779ba-p2wpkh" | (string & {});
+/** Each documented chain's friendly name and its CAIP-2 ID. */
+export type ChainIds = { "ethereum": "eip155:1"; "sepolia": "eip155:11155111"; "base": "eip155:8453"; "base-sepolia": "eip155:84532"; "polygon": "eip155:137"; "polygon-amoy": "eip155:80002"; "celo": "eip155:42220"; "celo-alfajores": "eip155:44787"; "monad": "eip155:143"; "monad-testnet": "eip155:10143"; "solana": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp"; "solana-devnet": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1"; "tron": "tron:mainnet"; "tron-nile": "tron:nile"; "tron-shasta": "tron:shasta"; "stellar": "stellar:pubnet"; "stellar-testnet": "stellar:testnet"; "bitcoin-segwit": "bip122:000000000019d6689c085ae165831e93-p2wpkh"; "bitcoin-segwit-testnet": "bip122:000000000933ea01ad0ee984209779ba-p2wpkh" };
 export type ListClientsParams = Req<PathParams<operations['listClients']> & QueryParams<operations['listClients']>>;
 export type ListClientsResult = Res<operations['listClients']>;
 export type CreateClientParams = Req<PathParams<operations['createClient']> & QueryParams<operations['createClient']> & FlatBody<operations['createClient']>>;
