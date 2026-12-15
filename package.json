@@ -42,7 +42,6 @@
     "smoke": "node smoke/run.mjs",
     "docs": "typedoc",
     "changeset": "changeset",
-    "release": "npm run build && changeset publish",
     "version-packages": "changeset version && node scripts/sync-version.mjs"
   },
   "devDependencies": {

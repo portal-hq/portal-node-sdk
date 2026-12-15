@@ -1,7 +1,8 @@
 name: Release
 
-# On main: while changesets are pending, keep a "Version packages" PR open. Once that PR is merged, publish the new
-# version to npm with trusted publishing (OIDC, no npm token) and provenance, then update the TypeDoc reference.
+# On main: while changesets are pending, keep a "Version packages" PR open. Once that PR is merged, build and pack the
+# new version, publish the tarball to npm with trusted publishing (OIDC, no npm token) and provenance from its own job,
+# tag it, then update the TypeDoc reference.
 on:
   push:
     branches: [main]
@@ -10,26 +11,23 @@ concurrency: release-${{ github.ref }}
 
 jobs:
   release:
-    # Trusted publishing needs a GitHub-hosted runner.
     runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: write
-      id-token: write
     outputs:
-      published: ${{ steps.publish.outputs.published }}
+      version: ${{ steps.state.outputs.version }}
+      publish: ${{ steps.state.outputs.publish }}
+      tag: ${{ steps.state.outputs.tag }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 24
+          node-version: 22
           cache: npm
-          registry-url: https://registry.npmjs.org
-      # Trusted publishing needs npm 11.5.1 or later.
-      - run: npm install -g npm@11.21.3
-      - run: npm ci
+      - run: npm ci --ignore-scripts
 
       - name: Open or update the Version packages PR
         id: changesets
@@ -42,32 +40,79 @@ jobs:
           # A PR opened with the default token doesn't trigger CI.
           GITHUB_TOKEN: ${{ secrets.GH_PAT }}
 
-      - name: Publish to npm
-        id: publish
+      - name: Check what this version still needs
+        id: state
         if: steps.changesets.outputs.hasChangesets == 'false'
         run: |
           version=$(node -p "require('./package.json').version")
-          if npm view "@portal-hq/server@$version" version >/dev/null 2>&1; then
-            # changeset publish tags v<version>; checkout fetched every tag (fetch-depth: 0).
-            if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
-              echo "@portal-hq/server@$version is already released"
-              echo "published=false" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            # A rerun of a release that published but stopped before pushing its tag: finish it, docs included.
-            echo "@portal-hq/server@$version is on npm without its v$version tag; finishing the release"
-            git tag "v$version"
-            git push origin "v$version"
-            echo "published=true" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          # checkout fetched every tag (fetch-depth: 0).
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "v$version is already released"
             exit 0
           fi
-          npm run release
-          git push origin --tags
-          echo "published=true" >> "$GITHUB_OUTPUT"
+          if npm view "@portal-hq/server@$version" version >/dev/null 2>&1; then
+            # A rerun of a release that published but stopped before tagging: finish it, docs included.
+            echo "@portal-hq/server@$version is on npm without its v$version tag; finishing the release"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "tag=true" >> "$GITHUB_OUTPUT"
+
+      - name: Build and pack
+        if: steps.state.outputs.publish == 'true'
+        run: |
+          npm run build
+          npm pack
+          mv portal-hq-server-*.tgz package.tgz
+      - if: steps.state.outputs.publish == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: package
+          path: package.tgz
+          if-no-files-found: error
+
+  # Publishes the tarball the release job packed.
+  publish:
+    needs: release
+    if: needs.release.outputs.publish == 'true'
+    # Trusted publishing needs a GitHub-hosted runner.
+    runs-on: ubuntu-latest
+    # Deploys only from main; the npm trusted publisher names this environment.
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install -g --ignore-scripts npm@11.21.3
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: package
+      - run: npm publish package.tgz --provenance --access public
+
+  tag:
+    needs: [release, publish]
+    if: ${{ !cancelled() && needs.release.outputs.tag == 'true' && needs.publish.result != 'failure' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Tag the release
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          git tag "v$VERSION"
+          git push origin "v$VERSION"
 
   docs:
-    needs: release
-    if: needs.release.outputs.published == 'true'
+    needs: tag
+    if: ${{ !cancelled() && needs.tag.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -82,7 +127,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm run docs
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
