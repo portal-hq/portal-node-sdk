@@ -1,10 +1,16 @@
 name: Regenerate from documentation
 
 # Pulls each API's spec from documentation main, regenerates, and opens a PR with the changes.
+# documentation starts it on every push to main that touches openapi/ (`gh workflow run`); it can also be run by hand.
 # Generation stops when an operation has no SDK name or a named operation is gone: pick or fix the name in
 # sdk-names/<api>.yaml on a branch, then run this workflow from that branch.
 on:
   workflow_dispatch:
+
+# Every run writes the same PR branch, so a newer run replaces an older one; it has the newer docs anyway.
+concurrency:
+  group: regenerate-documentation-main
+  cancel-in-progress: true
 
 permissions:
   contents: read
