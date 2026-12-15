@@ -1,0 +1,7 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config@4.1.0/schema.json",
+  "changelog": ["@changesets/changelog-github", { "repo": "portal-hq/portal-node-sdk" }],
+  "commit": false,
+  "access": "public",
+  "baseBranch": "main"
+}

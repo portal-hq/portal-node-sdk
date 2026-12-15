@@ -1,0 +1,61 @@
+{
+  "name": "@portal-hq/server",
+  "version": "0.0.0",
+  "description": "Server-side SDK for Portal's Custodian API, on Node, Bun, Deno and Cloudflare Workers.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/portal-hq/portal-node-sdk.git"
+  },
+  "homepage": "https://github.com/portal-hq/portal-node-sdk#readme",
+  "bugs": "https://github.com/portal-hq/portal-node-sdk/issues",
+  "engines": {
+    "node": ">=22"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./custodian-api": {
+      "types": "./dist/custodian-api/index.d.ts",
+      "default": "./dist/custodian-api/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "generate": "for f in sdk-names/*.yaml; do node scripts/generate.mjs \"$(basename \"$f\" .yaml)\" || exit 1; done",
+    "surface": "node scripts/surface.mjs",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "smoke": "node smoke/run.mjs",
+    "docs": "typedoc",
+    "changeset": "changeset",
+    "release": "npm run build && changeset publish",
+    "version-packages": "changeset version && node scripts/sync-version.mjs"
+  },
+  "devDependencies": {
+    "@changesets/changelog-github": "2.0.0",
+    "@changesets/cli": "3.1.0",
+    "@types/node": "22.20.8",
+    "@vitest/coverage-v8": "5.1.2",
+    "esbuild": "0.28.2",
+    "miniflare": "4.20260730.0",
+    "openapi-typescript": "7.13.0",
+    "typedoc": "0.28.20",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2",
+    "yaml": "2.9.1"
+  }
+}

@@ -1,0 +1,92 @@
+name: Release
+
+# On main: while changesets are pending, keep a "Version packages" PR open. Once that PR is merged, publish the new
+# version to npm with trusted publishing (OIDC, no npm token) and provenance, then update the TypeDoc reference.
+on:
+  push:
+    branches: [main]
+
+concurrency: release-${{ github.ref }}
+
+jobs:
+  release:
+    # Trusted publishing needs a GitHub-hosted runner.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+    outputs:
+      published: ${{ steps.publish.outputs.published }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install -g npm@11.21.3
+      - run: npm ci
+
+      - name: Open or update the Version packages PR
+        id: changesets
+        uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1.9.0
+        with:
+          version: npm run version-packages
+          title: Version packages
+          commit: 'chore: version packages'
+        env:
+          # A PR opened with the default token doesn't trigger CI.
+          GITHUB_TOKEN: ${{ secrets.GH_PAT }}
+
+      - name: Publish to npm
+        id: publish
+        if: steps.changesets.outputs.hasChangesets == 'false'
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if npm view "@portal-hq/server@$version" version >/dev/null 2>&1; then
+            # changeset publish tags v<version>; checkout fetched every tag (fetch-depth: 0).
+            if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+              echo "@portal-hq/server@$version is already released"
+              echo "published=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            # A rerun of a release that published but stopped before pushing its tag: finish it, docs included.
+            echo "@portal-hq/server@$version is on npm without its v$version tag; finishing the release"
+            git tag "v$version"
+            git push origin "v$version"
+            echo "published=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          npm run release
+          git push origin --tags
+          echo "published=true" >> "$GITHUB_OUTPUT"
+
+  docs:
+    needs: release
+    if: needs.release.outputs.published == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run docs
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        with:
+          path: docs-site
+      - id: deploy
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

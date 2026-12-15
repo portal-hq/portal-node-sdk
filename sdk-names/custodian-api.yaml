@@ -1,0 +1,46 @@
+# SDK name for every Custodian API operation, keyed by HTTP method and path (the API contract).
+# The generator ignores operationIds and tags for naming, so docs edits can't rename SDK methods.
+# A new operation without an entry, or an entry whose operation is gone, stops generation.
+# Names are flat under the API (custodian.<name>); only partner integrations get a namespace (integrations.<partner>.<name>).
+# `{ skip: <reason> }` leaves an operation out of the SDK, types included: nothing about it ships in the package.
+
+GET /custodians/me/clients: listClients
+POST /custodians/me/clients: createClient
+GET /custodians/me/clients/{clientId}: getClient
+PATCH /custodians/me/clients/{clientId}/capabilities: updateClientCapability
+POST /custodians/me/clients/{clientId}/sessions: createClientSession
+POST /custodians/me/clients/{clientId}/web-otps: createWebOtp
+POST /custodians/me/clients/{clientId}/chains/{chain}/assets/send/build-transaction: buildTransaction
+POST /custodians/me/clients/{clientId}/evaluate-transaction: { skip: not in the public API reference }
+GET /custodians/me/clients/{clientId}/chains/{chain}/assets: getAssets
+GET /custodians/me/clients/{clientId}/chains/{chain}/assets/nfts: getNfts
+PATCH /custodians/me/clients/{clientId}/enable-eject: enableEject
+GET /custodians/me/clients/{clientId}/wallets/{walletId}/ejectable-backup-shares: getEjectableBackupShares
+POST /custodians/me/clients/{clientId}/prepare-eject: { skip: deprecated }
+GET /custodians/me/clients/{clientId}/chains/{chain}/delegation/status: getSolanaDelegationStatus
+GET /custodians/me/clients/{clientId}/chains/{chain}/assets/{token}/delegations: getTokenDelegations
+POST /custodians/me/clients/{clientId}/chains/{chain}/assets/{token}/delegations/transfers: transferAsDelegate
+GET /custodians/me/alerts/webhooks: listAlertWebhooks
+GET /custodians/me/alerts/webhooks/{alertWebhookId}/delivery-events: listAlertWebhookDeliveryEvents
+POST /custodians/me/alerts/webhooks/{alertWebhookId}/delivery-events/{deliveryEventId}/retries: retryAlertWebhookDeliveryEvent
+GET /custodians/me/alerts/webhooks/{alertWebhookId}/events: { skip: deprecated }
+POST /custodians/me/alerts/webhooks/{alertWebhookId}/events/failed/replay: { skip: deprecated }
+GET /custodians/me/alerts/webhooks/external-addresses: listExternalAddresses
+POST /custodians/me/alerts/webhooks/external-addresses: createExternalAddress
+DELETE /custodians/me/alerts/webhooks/external-addresses/{externalAddressId}: deleteExternalAddress
+POST /custodians/me/alerts/wallets/format: { skip: deprecated }
+POST /custodians/me/alerts/format: { skip: deprecated }
+POST /custodians/me/alerts/retry-by-block-number: { skip: deprecated }
+GET /custodians/me/gas-sponsorship/chains: getGasSponsors
+PATCH /custodians/me/gas-sponsorship/chains/{chainId}: updateGasSponsor
+POST /custodians/me/gas-sponsorship/chains/{chainId}/top-off: { skip: not in the public API reference }
+GET /custodians/me/gas-sponsors/chains/{chainId}/usage: { skip: deprecated }
+GET /custodians/me/integrations/due/webhook-endpoints/events: integrations.due.listWebhookEventTypes
+GET /custodians/me/integrations/due/webhook-endpoints: integrations.due.listWebhookEndpoints
+POST /custodians/me/integrations/due/webhook-endpoints: integrations.due.createWebhookEndpoint
+GET /custodians/me/integrations/due/webhook-endpoints/{webhookId}/events: integrations.due.listWebhookEndpointEvents
+POST /custodians/me/integrations/due/webhook-endpoints/{webhookId}/events/{eventId}/retry: integrations.due.retryWebhookEvent
+POST /custodians/me/integrations/due/webhook-endpoints/{webhookId}: integrations.due.updateWebhookEndpoint
+DELETE /custodians/me/integrations/due/webhook-endpoints/{webhookId}: integrations.due.deleteWebhookEndpoint
+GET /custodians/me/audit-events: listAuditEvents
+GET /custodians/me/audit-events/types: listAuditEventTypes

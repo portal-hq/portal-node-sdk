@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "allowJs": true,
+    "rootDir": ".",
+    "paths": {
+      "@portal-hq/server": ["./src/index.ts"],
+      "@portal-hq/server/custodian-api": ["./src/custodian-api/index.ts"]
+    }
+  },
+  "include": ["src", "test", "vitest.config.ts"]
+}
