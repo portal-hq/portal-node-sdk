@@ -97,17 +97,29 @@ jobs:
 
   tag:
     needs: [release, publish]
-    if: ${{ !cancelled() && needs.release.outputs.tag == 'true' && needs.publish.result != 'failure' }}
+    # After a publish, or when the version was already on npm (publish skipped on purpose); never after a failed build.
+    if: >-
+      ${{ !cancelled() && needs.release.result == 'success' && needs.release.outputs.tag == 'true' &&
+      (needs.publish.result == 'success' || (needs.publish.result == 'skipped' && needs.release.outputs.publish != 'true')) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
       - name: Tag the release
         env:
           VERSION: ${{ needs.release.outputs.version }}
         run: |
-          git tag "v$VERSION"
+          # The commit that set this version (the Version packages merge) is the one the package was built from,
+          # also when a later push finishes an interrupted release.
+          commit=$(git log -1 --format=%H -S"\"version\": \"$VERSION\"" -- package.json)
+          if [ -z "$commit" ]; then
+            echo "::error::No commit sets package.json to $VERSION"
+            exit 1
+          fi
+          git tag "v$VERSION" "$commit"
           git push origin "v$VERSION"
 
   docs:
