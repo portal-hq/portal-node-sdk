@@ -26,9 +26,6 @@ export type StellarTransactionResult = components['schemas']['StellarTransaction
 export type AssetBalancesResponse = components['schemas']['AssetBalancesResponse'];
 export type Nft = components['schemas']['Nft'];
 export type NftListResponse = components['schemas']['NftListResponse'];
-export type EnableEjectRequest = components['schemas']['EnableEjectRequest'];
-export type EnableEjectResponse = components['schemas']['EnableEjectResponse'];
-export type EjectableBackupSharesResponse = components['schemas']['EjectableBackupSharesResponse'];
 export type DelegationStatusResponse = components['schemas']['DelegationStatusResponse'];
 export type DelegationsResponse = components['schemas']['DelegationsResponse'];
 export type DelegationTransferRequest = components['schemas']['DelegationTransferRequest'];
@@ -83,10 +80,6 @@ export type GetAssetsParams = Req<Omit<PathParams<operations['custodianGetAssets
 export type GetAssetsResult = Res<operations['custodianGetAssets']>;
 export type GetNftsParams = Req<Omit<PathParams<operations['custodianGetNfts']>, 'chain'> & { chain: Chain } & QueryParams<operations['custodianGetNfts']>>;
 export type GetNftsResult = Res<operations['custodianGetNfts']>;
-export type EnableEjectParams = Req<PathParams<operations['enableEject']> & QueryParams<operations['enableEject']> & FlatBody<operations['enableEject']>>;
-export type EnableEjectResult = Res<operations['enableEject']>;
-export type GetEjectableBackupSharesParams = Req<PathParams<operations['getEjectableBackupShares']> & QueryParams<operations['getEjectableBackupShares']>>;
-export type GetEjectableBackupSharesResult = Res<operations['getEjectableBackupShares']>;
 export type GetSolanaDelegationStatusParams = Req<Omit<PathParams<operations['custodianGetDelegationStatus']>, 'chain'> & { chain: Chain } & QueryParams<operations['custodianGetDelegationStatus']>>;
 export type GetSolanaDelegationStatusResult = Res<operations['custodianGetDelegationStatus']>;
 export type GetTokenDelegationsParams = Req<Omit<PathParams<operations['custodianGetDelegations']>, 'chain'> & { chain: Chain } & QueryParams<operations['custodianGetDelegations']>>;
@@ -225,29 +218,6 @@ export class CustodianApi {
    */
   readonly getNfts = (req: GetNftsParams, opts?: CallOptions): Promise<GetNftsResult> =>
     request(this.#config, {"method":"GET","path":"/custodians/me/clients/{clientId}/chains/{chain}/assets/nfts","pathParams":["clientId","chain"],"query":[],"headers":{},"body":"none","security":[[{"scheme":"bearerAuth","type":"bearer"}]]}, req as Record<string, unknown>, opts);
-
-  /**
-   * Enable wallet ejection
-   *
-   * Prepare a wallet for ejection of its private keys. This endpoint enables a Portal
-   * client to be ejected for a specified duration.
-   *
-   * **Your custodian must be using Portal-Managed Backups to use this endpoint.**
-   */
-  readonly enableEject = (req: EnableEjectParams, opts?: CallOptions): Promise<EnableEjectResult> =>
-    request(this.#config, {"method":"PATCH","path":"/custodians/me/clients/{clientId}/enable-eject","pathParams":["clientId"],"query":[],"headers":{},"body":"flat","security":[[{"scheme":"bearerAuth","type":"bearer"}]]}, req as Record<string, unknown>, opts);
-
-  /**
-   * Get ejectable backup shares
-   *
-   * Fetches a client's encrypted backup share (if previously sent to Portal) and their
-   * custodian backup share. Used when running eject while using the Enclave MPC API
-   * with a Portal-Managed Backup configuration.
-   *
-   * **Your custodian must be using Portal-Managed Backups to use this endpoint.**
-   */
-  readonly getEjectableBackupShares = (req: GetEjectableBackupSharesParams, opts?: CallOptions): Promise<GetEjectableBackupSharesResult> =>
-    request(this.#config, {"method":"GET","path":"/custodians/me/clients/{clientId}/wallets/{walletId}/ejectable-backup-shares","pathParams":["clientId","walletId"],"query":["backupMethod"],"headers":{},"body":"none","security":[[{"scheme":"bearerAuth","type":"bearer"}]]}, req as Record<string, unknown>, opts);
 
   /**
    * Get Solana delegation status

@@ -53,4 +53,4 @@ Every action in `.github/workflows/` is pinned to a commit SHA, with its version
 
 Add a changeset (`npx changeset`) to every PR that changes what customers get. On `main`, the release workflow keeps a "Version packages" PR open; merging it publishes to npm with trusted publishing and provenance, tags the release and updates the TypeDoc reference on GitHub Pages.
 
-The release workflow needs the `GH_PAT` secret (so CI runs on the Version packages PR) and a GitHub Actions trusted publisher for `release.yml` on the `@portal-hq/server` npm package. GitHub Pages must be set to deploy from GitHub Actions.
+The release workflow needs the `GH_PAT` secret (so CI runs on the Version packages PR), an `npm` environment that deploys only from `main`, and a GitHub Actions trusted publisher for `release.yml` with environment `npm` on the `@portal-hq/server` npm package. GitHub Pages must be set to deploy from GitHub Actions.

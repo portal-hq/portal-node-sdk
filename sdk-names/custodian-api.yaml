@@ -14,8 +14,8 @@ POST /custodians/me/clients/{clientId}/chains/{chain}/assets/send/build-transact
 POST /custodians/me/clients/{clientId}/evaluate-transaction: { skip: not in the public API reference }
 GET /custodians/me/clients/{clientId}/chains/{chain}/assets: getAssets
 GET /custodians/me/clients/{clientId}/chains/{chain}/assets/nfts: getNfts
-PATCH /custodians/me/clients/{clientId}/enable-eject: enableEject
-GET /custodians/me/clients/{clientId}/wallets/{walletId}/ejectable-backup-shares: getEjectableBackupShares
+PATCH /custodians/me/clients/{clientId}/enable-eject: { skip: removed }
+GET /custodians/me/clients/{clientId}/wallets/{walletId}/ejectable-backup-shares: { skip: removed }
 POST /custodians/me/clients/{clientId}/prepare-eject: { skip: deprecated }
 GET /custodians/me/clients/{clientId}/chains/{chain}/delegation/status: getSolanaDelegationStatus
 GET /custodians/me/clients/{clientId}/chains/{chain}/assets/{token}/delegations: getTokenDelegations

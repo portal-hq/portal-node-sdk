@@ -184,53 +184,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/custodians/me/clients/{clientId}/enable-eject": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Enable wallet ejection
-         * @description Prepare a wallet for ejection of its private keys. This endpoint enables a Portal
-         *     client to be ejected for a specified duration.
-         *
-         *     **Your custodian must be using Portal-Managed Backups to use this endpoint.**
-         */
-        patch: operations["enableEject"];
-        trace?: never;
-    };
-    "/custodians/me/clients/{clientId}/wallets/{walletId}/ejectable-backup-shares": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get ejectable backup shares
-         * @description Fetches a client's encrypted backup share (if previously sent to Portal) and their
-         *     custodian backup share. Used when running eject while using the Enclave MPC API
-         *     with a Portal-Managed Backup configuration.
-         *
-         *     **Your custodian must be using Portal-Managed Backups to use this endpoint.**
-         */
-        get: operations["getEjectableBackupShares"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/custodians/me/clients/{clientId}/chains/{chain}/delegation/status": {
         parameters: {
             query?: never;
@@ -1029,28 +982,6 @@ export interface components {
             } | null;
         };
         NftListResponse: components["schemas"]["Nft"][];
-        EnableEjectRequest: {
-            /**
-             * Format: date-time
-             * @description The time the wallet will no longer be ejectable. Must be at least 1 minute from now.
-             */
-            ejectableUntil?: string;
-            /** @description The wallet ID of the wallet to eject. */
-            walletId: string;
-        };
-        EnableEjectResponse: {
-            /**
-             * Format: date-time
-             * @description The timestamp until which the wallet is ejectable.
-             */
-            ejectableUntil: string;
-        };
-        EjectableBackupSharesResponse: {
-            /** @description The encrypted client backup share, or null if not available. */
-            encryptedClientBackupShare: string | null;
-            /** @description JSON-stringified custodian backup share data. */
-            custodianBackupShare: string;
-        };
         DelegationStatusResponse: {
             data: {
                 /** @description The Solana address that owns the token account. */
@@ -1434,8 +1365,6 @@ export interface components {
         chain: string;
         /** @description The token symbol (e.g. `USDC`, `ETH`) or contract/mint address on the specified chain. */
         token: string;
-        /** @description The unique identifier of the wallet. */
-        walletId: string;
         /** @description The unique identifier of the informational webhook. */
         alertWebhookId: string;
         /** @description The unique identifier of the informational webhook delivery event. */
@@ -2121,114 +2050,6 @@ export interface operations {
                      *     ]
                      */
                     "application/json": components["schemas"]["NftListResponse"];
-                };
-            };
-            /** @description Bad request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unauthorized - invalid or missing authentication token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    enableEject: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The unique identifier of the client. */
-                clientId: components["parameters"]["clientId"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                /**
-                 * @example {
-                 *       "ejectableUntil": "2025-06-18T15:23:00.470Z",
-                 *       "walletId": "walletId"
-                 *     }
-                 */
-                "application/json": components["schemas"]["EnableEjectRequest"];
-            };
-        };
-        responses: {
-            /** @description Eject window enabled successfully */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "ejectableUntil": "2025-03-04T15:26:43.123Z"
-                     *     }
-                     */
-                    "application/json": components["schemas"]["EnableEjectResponse"];
-                };
-            };
-            /** @description Bad request - ejectableUntil must be at least 1 minute from now */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unauthorized - invalid or missing authentication token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    getEjectableBackupShares: {
-        parameters: {
-            query?: {
-                /** @description The backup method of the shares to fetch. Defaults to `CUSTOM`. */
-                backupMethod?: "CUSTOM" | "FIREBASE" | "GDRIVE" | "ICLOUD" | "PASSWORD" | "PASSKEY" | "PASSKEY_PRF" | "UNKNOWN";
-            };
-            header?: never;
-            path: {
-                /** @description The unique identifier of the client. */
-                clientId: components["parameters"]["clientId"];
-                /** @description The unique identifier of the wallet. */
-                walletId: components["parameters"]["walletId"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Backup shares retrieved successfully */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "encryptedClientBackupShare": "0351cf2baa54748662a6c89bb032...",
-                     *       "custodianBackupShare": "{\"backupSharePairId\":\"...\",\"share\":\"...\",\"ssid\":\"...\"}"
-                     *     }
-                     */
-                    "application/json": components["schemas"]["EjectableBackupSharesResponse"];
                 };
             };
             /** @description Bad request */
