@@ -19,7 +19,10 @@ const entry = path.join(root, 'src', api, 'generated', `${api}.ts`);
 const snapshotPath = path.join(root, 'api-surface', `${api}.txt`);
 const prefix = api.replace(/-api$/, '').replace(/-([a-z])/g, (_, c) => c.toUpperCase());
 
-const current = surfaceLines(entry, prefix);
+// The hand-written exports of the root entry point and this API's, labelled like their import paths minus the scope.
+const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).name.replace(/^@[^/]+\//, '');
+const entryPoints = { [pkg]: path.join(root, 'src', 'index.ts'), [`${pkg}/${api}`]: path.join(root, 'src', api, 'index.ts') };
+const current = surfaceLines(entry, prefix, entryPoints);
 
 if (update || !fs.existsSync(snapshotPath)) {
   fs.mkdirSync(path.dirname(snapshotPath), { recursive: true });

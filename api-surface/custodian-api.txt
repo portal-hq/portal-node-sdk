@@ -570,3 +570,40 @@ export type UpdateGasSponsorRequest
 export type UpdateGasSponsorResult
 export type Wallet
 export type WebOtpResponse
+export type server/custodian-api:BuildTransactionResultFor
+export type server/custodian-api:CustodianApiClient
+server/custodian-api:CallOptions req.headers?: Record<string, string>
+server/custodian-api:CallOptions req.maxRetries?: number
+server/custodian-api:CallOptions req.signal?: AbortSignal
+server/custodian-api:CallOptions req.timeout?: number
+server/custodian-api:CustodianApiClientOptions req.apiKey: string
+server/custodian-api:CustodianApiClientOptions req.baseUrl?: string
+server/custodian-api:CustodianApiClientOptions req.dangerouslyAllowBrowser?: false | true
+server/custodian-api:CustodianApiClientOptions req.fetch?: (input: RequestInfo | URL, init?: RequestInit | undefined) => Promise<Response>
+server/custodian-api:CustodianApiClientOptions req.maxRetries?: number
+server/custodian-api:CustodianApiClientOptions req.timeout?: number
+server/custodian-api:PortalApiError res.cause?: unknown
+server/custodian-api:PortalApiError res.code: string | undefined
+server/custodian-api:PortalApiError res.details: unknown
+server/custodian-api:PortalApiError res.message: string
+server/custodian-api:PortalApiError res.name: string
+server/custodian-api:PortalApiError res.requestId: string | undefined
+server/custodian-api:PortalApiError res.stack?: string
+server/custodian-api:PortalApiError res.status: number
+server/custodian-api:createCustodianApiClient req.apiKey: string
+server/custodian-api:createCustodianApiClient req.baseUrl?: string
+server/custodian-api:createCustodianApiClient req.dangerouslyAllowBrowser?: false | true
+server/custodian-api:createCustodianApiClient req.fetch?: (input: RequestInfo | URL, init?: RequestInit | undefined) => Promise<Response>
+server/custodian-api:createCustodianApiClient req.maxRetries?: number
+server/custodian-api:createCustodianApiClient req.timeout?: number
+server/custodian-api:createCustodianApiClient res: CustodianApiClient
+server/custodian-api:createCustodianApiClient(req)
+server:PortalApiError res.cause?: unknown
+server:PortalApiError res.code: string | undefined
+server:PortalApiError res.details: unknown
+server:PortalApiError res.message: string
+server:PortalApiError res.name: string
+server:PortalApiError res.requestId: string | undefined
+server:PortalApiError res.stack?: string
+server:PortalApiError res.status: number
+server:version res: string

@@ -4,10 +4,12 @@ import ts from 'typescript';
 /**
  * @param {string} entry path of the generated client module
  * @param {string} prefix line prefix for the API's methods, e.g. `custodian`
+ * @param {Record<string, string>} [entryPoints] package entry points by label (e.g. `server/custodian-api`), for their
+ *   hand-written exports
  * @returns {string[]} sorted, unique surface lines
  */
-export function surfaceLines(entry, prefix) {
-  const program = ts.createProgram([entry], { strict: true, target: ts.ScriptTarget.ES2022, moduleResolution: ts.ModuleResolutionKind.Bundler, module: ts.ModuleKind.ESNext, lib: ['lib.es2022.d.ts', 'lib.dom.d.ts'], types: [], noEmit: true, allowImportingTsExtensions: true });
+export function surfaceLines(entry, prefix, entryPoints = {}) {
+  const program = ts.createProgram([entry, ...Object.values(entryPoints)], { strict: true, target: ts.ScriptTarget.ES2022, moduleResolution: ts.ModuleResolutionKind.Bundler, module: ts.ModuleKind.ESNext, lib: ['lib.es2022.d.ts', 'lib.dom.d.ts'], types: [], noEmit: true, allowImportingTsExtensions: true });
   const checker = program.getTypeChecker();
   const file = program.getSourceFile(entry);
   const moduleSymbol = checker.getSymbolAtLocation(file);
@@ -34,13 +36,14 @@ export function surfaceLines(entry, prefix) {
     return undefined;
   }
 
-  function walk(t, prefix, stack) {
+  // `required`: a field that is always present, so `undefined` in its type is part of the contract.
+  function walk(t, prefix, stack, required = false) {
     if (stack.includes(t) || stack.length > 10) return lines.push(`${prefix}: (recursive)`);
     if (checker.isArrayType(t)) return walk(checker.getTypeArguments(t)[0], `${prefix}[]`, [...stack, t]);
     if (t.isUnion()) {
-      // `?` already says a field may be missing, so `undefined` is left out of the type.
-      const members = t.types.filter((m) => !(m.flags & ts.TypeFlags.Undefined));
-      if (members.length === 1) return walk(members[0], prefix, stack);
+      // On an optional field `?` already says it may be missing, so `undefined` is left out of the type.
+      const members = required ? t.types : t.types.filter((m) => !(m.flags & ts.TypeFlags.Undefined));
+      if (members.length === 1) return walk(members[0], prefix, stack, required);
       const objects = members.filter(isObject);
       const rest = members.filter((m) => !isObject(m));
       if (!objects.length) return lines.push(`${prefix}: ${rest.map(leaf).sort().join(' | ')}`);
@@ -50,12 +53,16 @@ export function surfaceLines(entry, prefix) {
       .sort(([a], [b]) => a.localeCompare(b));
       return branches.forEach(([keys, o]) => walk(o, `${prefix}<${keys}>`, [...stack, t]));
     }
+    // A platform type (`AbortSignal`, `Response`) is recorded by name: its members belong to the runtime, not the SDK.
+    if (t.symbol?.declarations?.length && t.symbol.declarations.every((d) => program.isSourceFileDefaultLibrary(d.getSourceFile()))) {
+      return lines.push(`${prefix}: ${leaf(t)}`);
+    }
     // A record (`{ [key: string]: T }`) walks T under `[string]`, so its fields compare one by one.
     const indexes = t.flags & ts.TypeFlags.Object ? checker.getIndexInfosOfType(t) : [];
     if (!isObject(t) && !indexes.length) return lines.push(`${prefix}: ${leaf(t)}`);
     for (const p of [...checker.getPropertiesOfType(t)].sort((a, b) => a.name.localeCompare(b.name))) {
       const optional = p.flags & ts.SymbolFlags.Optional ? '?' : '';
-      walk(propType(p), `${prefix}.${p.name}${optional}`, [...stack, t]);
+      walk(propType(p), `${prefix}.${p.name}${optional}`, [...stack, t], !optional);
     }
     for (const info of indexes) walk(info.type, `${prefix}[${leaf(info.keyType)}]`, [...stack, t]);
   }
@@ -75,7 +82,47 @@ export function surfaceLines(entry, prefix) {
     }
   }
 
+  // An entry point's hand-written exports, as `<label>:<export>` lines. Generated exports are left to the client walk.
+  // Options and other plain object types are request fields; class fields and constants are response fields; anything
+  // with methods or type parameters is recorded by name.
+  const isFunction = (t) => checker.getSignaturesOfType(t, ts.SignatureKind.Call).length > 0;
+  const generated = (s) => s.declarations?.some((d) => /[\\/]generated[\\/]/.test(d.getSourceFile().fileName));
+  function walkEntryPoint(label, path) {
+    const source = program.getSourceFile(path);
+    for (const exported of checker.getExportsOfModule(checker.getSymbolAtLocation(source))) {
+      const s = exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported;
+      if (generated(s)) continue;
+      const at = `${label}:${exported.name}`;
+      if (s.flags & ts.SymbolFlags.Function) {
+        const sig = checker.getSignaturesOfType(checker.getTypeOfSymbol(s), ts.SignatureKind.Call)[0];
+        const [param] = sig.getParameters();
+        const optional = param?.valueDeclaration && (param.valueDeclaration.initializer || param.valueDeclaration.questionToken) ? '?' : '';
+        lines.push(`${at}(req${optional})`);
+        if (param) walk(checker.getTypeOfSymbol(param), `${at} req`, []);
+        lines.push(`${at} res: ${leaf(sig.getReturnType())}`);
+      } else if (s.flags & ts.SymbolFlags.Class) {
+        const instance = checker.getDeclaredTypeOfSymbol(s);
+        for (const p of [...checker.getPropertiesOfType(instance)].sort((a, b) => a.name.localeCompare(b.name))) {
+          const type = checker.getTypeOfSymbol(p);
+          if (isFunction(type)) continue;
+          const optional = p.flags & ts.SymbolFlags.Optional;
+          walk(type, `${at} res.${p.name}${optional ? '?' : ''}`, [], !optional);
+        }
+      } else if (s.flags & ts.SymbolFlags.Variable) {
+        // A constant's value (`version`) changes every release; its type is what callers rely on.
+        walk(checker.getBaseTypeOfLiteralType(checker.getTypeOfSymbol(s)), `${at} res`, [], true);
+      } else {
+        const type = checker.getDeclaredTypeOfSymbol(s);
+        const generic = s.declarations?.some((d) => d.typeParameters?.length);
+        const plain = !generic && isObject(type) && checker.getPropertiesOfType(type).every((p) => !isFunction(checker.getTypeOfSymbol(p)));
+        if (plain) walk(type, `${at} req`, []);
+        else lines.push(`export type ${at}`);
+      }
+    }
+  }
+
   walkApi(checker.getDeclaredTypeOfSymbol(apiClass), prefix);
   for (const s of exportsOf) if (s !== apiClass) lines.push(`export type ${s.name}`);
+  for (const [label, path] of Object.entries(entryPoints)) walkEntryPoint(label, path);
   return [...new Set(lines)].sort();
 }

@@ -215,4 +215,37 @@ describe('surfaceLines', () => {
   it('branches an unnamed request union by its field names', () => {
     expect(lines).toEqual(expect.arrayContaining(['custodian.build req<amount,chain>.amount: string', 'custodian.build req<chain,rawAmount>.rawAmount: string']));
   });
+
+  describe('with entry points', () => {
+    const fixture = (name: string) => fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url));
+    const entry = surfaceLines(fixture('surface-api.ts'), 'custodian', { fixture: fixture('surface-entry.ts') });
+
+    it('records hand-written options as request fields, errors and constants as response fields', () => {
+      expect(entry).toEqual(
+        expect.arrayContaining([
+          'fixture:createFixtureClient(req)',
+          'fixture:createFixtureClient req.apiKey: string',
+          'fixture:createFixtureClient req.timeout?: number',
+          'fixture:createFixtureClient res: FixtureApi',
+          'fixture:FixtureOptions req.apiKey: string',
+          'fixture:FixtureError res.status: number',
+          'fixture:version res: string',
+          'export type fixture:FixtureClient',
+        ]),
+      );
+    });
+
+    it('records platform types such as AbortSignal by name, not by their members', () => {
+      expect(entry).toContain('fixture:FixtureOptions req.signal?: AbortSignal');
+      expect(entry.filter((l) => l.includes('req.signal?.'))).toEqual([]);
+    });
+
+    it('keeps undefined in the type of a field that is always present', () => {
+      expect(entry).toContain('fixture:FixtureError res.code: string | undefined');
+    });
+
+    it('leaves generated types to the client walk', () => {
+      expect(entry.filter((l) => l.startsWith('fixture:') || l.startsWith('export type fixture:')).join('\n')).not.toContain('GeneratedThing');
+    });
+  });
 });

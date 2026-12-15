@@ -8,7 +8,7 @@
 | `sdk-names/<api>.yaml` | The SDK name of every operation, keyed by HTTP method and path. |
 | `scripts/generate.mjs` | The generator: openapi-typescript writes the types, its templates write one method per operation. |
 | `src/<api>/generated/` | Generated code. Committed, never edited by hand. |
-| `api-surface/<api>.txt` | Snapshot of every method and request/response field, for the breaking-change check (`scripts/surface.mjs`, walker in `scripts/surface-walk.mjs`, rules in `scripts/surface-compare.mjs`). |
+| `api-surface/<api>.txt` | Snapshot of every method and request/response field, plus the entry points' hand-written exports (options, `PortalApiError`, `version`), for the breaking-change check (`scripts/surface.mjs`, walker in `scripts/surface-walk.mjs`, rules in `scripts/surface-compare.mjs`). |
 | `src/runtime.ts`, `src/types.ts`, `src/errors.ts` | The hand-written layer: requests, retries, timeouts, type helpers and `PortalApiError`. |
 | `src/<api>/index.ts` | The API's entry point (`@portal-hq/server/<api>`): its client factory and exports. |
 | `smoke/` | Runs the built package on Node, Bun, Deno and Workers against a local mock server. |
