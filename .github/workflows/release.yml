@@ -48,8 +48,17 @@ jobs:
         run: |
           version=$(node -p "require('./package.json').version")
           if npm view "@portal-hq/server@$version" version >/dev/null 2>&1; then
-            echo "@portal-hq/server@$version is already on npm"
-            echo "published=false" >> "$GITHUB_OUTPUT"
+            # changeset publish tags v<version>; checkout fetched every tag (fetch-depth: 0).
+            if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+              echo "@portal-hq/server@$version is already released"
+              echo "published=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            # A rerun of a release that published but stopped before pushing its tag: finish it, docs included.
+            echo "@portal-hq/server@$version is on npm without its v$version tag; finishing the release"
+            git tag "v$version"
+            git push origin "v$version"
+            echo "published=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           npm run release

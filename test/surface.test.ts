@@ -20,6 +20,12 @@ const base = [
 const change = (remove: string[], add: string[]) => compareSurface(base, [...base.filter((l) => !remove.includes(l)), ...add].sort());
 
 describe('compareSurface', () => {
+  it("breaks when a method loses its options parameter", () => {
+    const withOpts = [...base, 'custodian.getClient opts?: CallOptions'].sort();
+
+    expect(compareSurface(withOpts, base).breaking).toEqual(['- custodian.getClient opts?: CallOptions']);
+  });
+
   it('finds nothing when the surface is unchanged', () => {
     expect(compareSurface(base, base)).toEqual({ breaking: [], additive: [] });
   });
@@ -242,6 +248,13 @@ describe('surfaceLines', () => {
 
     it('keeps undefined in the type of a field that is always present', () => {
       expect(entry).toContain('fixture:FixtureError res.code: string | undefined');
+    });
+
+    it("records each method's options parameter by its type, and nothing for a method without one", () => {
+      const lines = surfaceLines(fixture('surface-api.ts'), 'custodian');
+
+      expect(lines).toContain('custodian.list opts?: FixtureCallOptions');
+      expect(lines.filter((l) => l.startsWith('custodian.hidden opts'))).toEqual([]);
     });
 
     it('walks the client type the factory returns, so a method it leaves out is gone', () => {

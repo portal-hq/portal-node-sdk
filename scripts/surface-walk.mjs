@@ -153,6 +153,12 @@ export function surfaceLines(entry, prefix, entryPoints = {}) {
       lines.push(`${full}(req${reqOptional})`);
       walk(generic ? instantiated(`${key} req`) : propType(req), `${full} req`, []);
       walk(generic ? instantiated(`${key} res`) : checker.getAwaitedType(sig.getReturnType()), `${full} res`, []);
+      // Later parameters (`opts?: CallOptions`) by type: the options type's fields are walked at its entry point.
+      for (const param of sig.getParameters().slice(1)) {
+        const optional = param.valueDeclaration && (param.valueDeclaration.initializer || param.valueDeclaration.questionToken);
+        const type = propType(param);
+        lines.push(`${full} ${param.name}${optional ? '?' : ''}: ${leaf(optional ? checker.getNonNullableType(type) : type)}`);
+      }
     }
   }
 
