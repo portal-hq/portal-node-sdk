@@ -1,8 +1,8 @@
 name: Release
 
 # On main: while changesets are pending, keep a "Version packages" PR open. Once that PR is merged, build and pack the
-# new version, publish the tarball to npm with trusted publishing (OIDC, no npm token) and provenance from its own job,
-# tag it, then update the TypeDoc reference.
+# new version in its own job, publish the tarball to npm with trusted publishing (OIDC, no npm token) and provenance
+# from another, tag it, then update the TypeDoc reference.
 on:
   push:
     branches: [main]
@@ -23,6 +23,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
+          # Leaves git to the changesets action's credentials, so its pushes to the Version packages PR trigger CI.
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
@@ -59,22 +61,36 @@ jobs:
           fi
           echo "tag=true" >> "$GITHUB_OUTPUT"
 
+  # Builds apart from the release job, whose runner keeps the changesets action's credentials on disk.
+  build:
+    needs: release
+    if: needs.release.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
       - name: Build and pack
-        if: steps.state.outputs.publish == 'true'
         run: |
           npm run build
           npm pack
           mv portal-hq-server-*.tgz package.tgz
-      - if: steps.state.outputs.publish == 'true'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: package
           path: package.tgz
           if-no-files-found: error
 
-  # Publishes the tarball the release job packed.
+  # Publishes the tarball the build job packed.
   publish:
-    needs: release
+    needs: [release, build]
     if: needs.release.outputs.publish == 'true'
     # Trusted publishing needs a GitHub-hosted runner.
     runs-on: ubuntu-latest
