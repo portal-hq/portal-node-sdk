@@ -8,7 +8,7 @@
 | `sdk-names/<api>.yaml` | The SDK name of every operation, keyed by HTTP method and path. |
 | `scripts/generate.mjs` | The generator: openapi-typescript writes the types, its templates write one method per operation. |
 | `src/<api>/generated/` | Generated code. Committed, never edited by hand. |
-| `scripts/surface*.mjs` | The breaking-change check. It lists every method, request and response field, and the entry points' hand-written exports (options, `PortalApiError`, `version`) at the PR's base and at its head, then compares them (`surface.mjs` the command, `surface-check.mjs` base vs head, `surface-walk.mjs` the walker, `surface-compare.mjs` the rules). Nothing is committed: both sides are computed with the head's scripts. |
+| `scripts/surface*.mjs` | The breaking-change check. It lists every method, request and response field, and the entry points' hand-written exports (options, `PortalApiError`, `version`) at the PR's base and at its head, then compares them (`surface.mjs` the command, `surface-check.mjs` base vs head, `surface-walk.mjs` the walker, `surface-compare.mjs` the rules, `surface-report.mjs` the comment and annotations). Nothing is committed: both sides are computed with the head's scripts. On a PR, CI posts the diff as a comment and updates it on every push. |
 | `src/runtime.ts`, `src/types.ts`, `src/errors.ts` | The hand-written layer: requests, retries, timeouts, type helpers and `PortalApiError`. |
 | `src/<api>/index.ts` | The API's entry point (`@portal-hq/server/<api>`): its client factory and exports. |
 | `smoke/` | Runs the built package on Node, Bun, Deno and Workers against a local mock server. |
@@ -36,7 +36,7 @@ The "Supported chains" list in the spec's `chain` parameter description (`- \`et
 
 ## Regenerating
 
-The "Regenerate from documentation" workflow copies each API's spec from `documentation` main, regenerates, and opens or updates a PR with the surface check in its description. `documentation` starts it on every push to main that touches `openapi/`, and it can also be run by hand from the Actions tab. When pushes come quickly, the newest run cancels the one in progress, since both write the same PR branch.
+The "Regenerate from documentation" workflow copies each API's spec from `documentation` main, regenerates, and opens or updates a PR, on which CI posts the API surface diff as a comment. `documentation` starts it on every push to main that touches `openapi/`, and it can also be run by hand from the Actions tab. When pushes come quickly, the newest run cancels the one in progress, since both write the same PR branch.
 
 - If generation stops (an operation has no name, or a named operation is gone), the workflow fails and opens no PR. Add or fix the names in `sdk-names/` on a branch, then run the workflow from that branch.
 - If the surface check finds a breaking change (a method or field removed or changed, a new required request field, or a new member in a response union), CI fails on the PR until it adds a changeset with the right bump: minor or major before 1.0, major from 1.0.

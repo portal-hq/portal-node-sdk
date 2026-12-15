@@ -13,9 +13,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          # The surface check needs the base branch and the merge-base.
-          fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
@@ -30,12 +27,51 @@ jobs:
           for names in sdk-names/*.yaml; do node scripts/generate.mjs "$(basename "$names" .yaml)"; done
           node scripts/sync-version.mjs
           git diff --exit-code -- src || { echo "::error::Generated code or src/version.ts is out of date: run npm run generate (or npm run version-packages) and commit the result"; exit 1; }
-      # The diff goes to the job summary. A PR comment would need pull-requests: write, which PRs from forks don't get.
+
+  # Its own job so only this one gets pull-requests: write, for the comment.
+  surface:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          # The check needs the base branch and the merge-base.
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - name: No breaking changes to the API surface against the base, unless a changeset bumps for them
-        if: github.event_name == 'pull_request'
+        id: surface
         env:
           BASE_REF: ${{ github.base_ref }}
-        run: node scripts/surface.mjs --base "origin/$BASE_REF"
+        run: node scripts/surface.mjs --base "origin/$BASE_REF" --comment "$RUNNER_TEMP/surface-comment.md"
+      # PRs from forks get a read-only token, so they keep the job summary and annotations only.
+      - name: Post or update the API surface comment
+        if: ${{ !cancelled() && steps.surface.outputs.changed != '' && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          CHANGED: ${{ steps.surface.outputs.changed }}
+          BODY: ${{ runner.temp }}/surface-comment.md
+        run: |
+          # The marker starts the body; it finds this workflow's comment so each push edits it instead of adding one.
+          MARKER='<!-- api-surface -->'
+          # Capture first so a failed lookup fails the step instead of posting a duplicate.
+          IDS=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$MARKER\"))) | .id")
+          ID=${IDS%%$'\n'*}
+          if [ -n "$ID" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$ID" -F "body=@$BODY" > /dev/null
+          elif [ "$CHANGED" = true ]; then
+            # A PR that never changes the surface gets no comment.
+            gh pr comment "$PR" --repo "$REPO" --body-file "$BODY"
+          fi
 
   smoke:
     runs-on: ubuntu-latest

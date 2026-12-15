@@ -20,9 +20,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          # The surface check compares with the merge-base with main.
-          fetch-depth: 0
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: portal-hq/documentation
@@ -46,16 +43,6 @@ jobs:
           done
           rm -rf documentation
 
-      - name: Check the API surface
-        id: surface
-        run: |
-          {
-            echo 'report<<EOF'
-            # A breaking change is reported, not failed here; CI fails on it in the PR until a changeset bumps for it.
-            node scripts/surface.mjs --base origin/main 2>&1 || true
-            echo EOF
-          } >> "$GITHUB_OUTPUT"
-
       - uses: portal-hq/create-pull-request@9e5b2344021c369f621dcb89ffde8fd910dac08c # v5
         with:
           token: ${{ secrets.GH_PAT }}
@@ -66,9 +53,4 @@ jobs:
           body: |
             Regenerated from the specs on `documentation` main at `${{ steps.generate.outputs.docs }}`.
 
-            Surface check:
-            ```
-            ${{ steps.surface.outputs.report }}
-            ```
-
-            A breaking change fails CI on this PR until it adds a changeset with the right bump: minor or major before 1.0, major from 1.0. Any other change that customers see needs a changeset too.
+            CI posts the API surface diff as a comment on this PR. A breaking change fails CI on this PR until it adds a changeset with the right bump: minor or major before 1.0, major from 1.0. Any other change that customers see needs a changeset too.
