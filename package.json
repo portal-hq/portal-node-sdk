@@ -34,8 +34,7 @@
   },
   "scripts": {
     "generate": "for f in sdk-names/*.yaml; do node scripts/generate.mjs \"$(basename \"$f\" .yaml)\" || exit 1; done",
-    "surface": "for f in sdk-names/*.yaml; do node scripts/surface.mjs \"$(basename \"$f\" .yaml)\" || exit 1; done",
-    "surface:update": "for f in sdk-names/*.yaml; do node scripts/surface.mjs \"$(basename \"$f\" .yaml)\" --update || exit 1; done",
+    "surface": "node scripts/surface.mjs",
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
     "test": "vitest run",

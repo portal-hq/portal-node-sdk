@@ -20,6 +20,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          # The surface check compares with the merge-base with main.
+          fetch-depth: 0
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: portal-hq/documentation
@@ -48,11 +51,8 @@ jobs:
         run: |
           {
             echo 'report<<EOF'
-            for names in sdk-names/*.yaml; do
-              api=$(basename "$names" .yaml)
-              # Record additive changes; leave a breaking change for review (CI fails on it).
-              node scripts/surface.mjs "$api" 2>&1 && node scripts/surface.mjs "$api" --update >/dev/null || true
-            done
+            # A breaking change is reported, not failed here; CI fails on it in the PR until a changeset bumps for it.
+            node scripts/surface.mjs --base origin/main 2>&1 || true
             echo EOF
           } >> "$GITHUB_OUTPUT"
 
@@ -71,4 +71,4 @@ jobs:
             ${{ steps.surface.outputs.report }}
             ```
 
-            A breaking change fails CI on this PR: it needs a changeset with the right bump, then `npm run surface:update`. Any other change that customers see needs a changeset too.
+            A breaking change fails CI on this PR until it adds a changeset with the right bump: minor or major before 1.0, major from 1.0. Any other change that customers see needs a changeset too.

@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { compareSurface } from '../scripts/surface-compare.mjs';
 import { surfaceLines } from '../scripts/surface-walk.mjs';
 
-// Snapshot lines as scripts/surface.mjs writes them: methods, then one line per request and response field.
+// Surface lines as scripts/surface-walk.mjs produces them: methods, then one line per request and response field.
 const base = [
   'custodian.getClient(req)',
   'custodian.getClient req.clientId: string',

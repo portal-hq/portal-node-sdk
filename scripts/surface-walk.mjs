@@ -1,4 +1,4 @@
-// Walks an API client class through the type checker into the surface lines scripts/surface.mjs snapshots.
+// Walks an API client class through the type checker into the surface lines scripts/surface-check.mjs compares.
 import ts from 'typescript';
 
 /**

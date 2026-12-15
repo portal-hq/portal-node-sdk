@@ -1,9 +1,9 @@
-// Compares two surface snapshots (see surface.mjs). Removing or changing anything breaks someone. Adding is fine,
-// except a required request field in an object callers already send.
+// Compares an API's surface at the base and at the head (see surface-check.mjs). Removing or changing anything breaks
+// someone. Adding is fine, except a required request field in an object callers already send.
 
 /**
- * @param {string[]} previous lines of the committed snapshot
- * @param {string[]} current lines of the snapshot generated now
+ * @param {string[]} previous surface lines at the base
+ * @param {string[]} current surface lines at the head
  * @returns {{ breaking: string[], additive: string[] }} breaking changes prefixed `- ` (removed) or `+ ` (added)
  */
 export function compareSurface(previous, current) {
