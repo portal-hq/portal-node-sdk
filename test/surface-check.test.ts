@@ -43,7 +43,8 @@ function onBase(version = '0.1.0') {
   return r;
 }
 
-describe('checkSurface', () => {
+// Each check builds git repos and runs the TypeScript compiler twice; with coverage on CI that takes seconds.
+describe('checkSurface', { timeout: 30_000 }, () => {
   it('breaks on a response field the head removed, and fails without a changeset', () => {
     const r = onBase();
     r.client('{ id: string }');
@@ -81,13 +82,19 @@ describe('checkSurface', () => {
     expect(r.check()).toMatchObject({ bump: 'patch', ok: false });
   });
 
-  it('accepts only a major changeset from 1.0', () => {
+  it('rejects a minor changeset for a breaking change from 1.0', () => {
     const r = onBase('1.2.0');
     r.client('{ id: string }');
     r.changeset('drop-name', 'minor');
-    expect(r.check()).toMatchObject({ accepted: ['major'], bump: 'minor', ok: false });
 
+    expect(r.check()).toMatchObject({ accepted: ['major'], bump: 'minor', ok: false });
+  });
+
+  it('accepts a major changeset for a breaking change from 1.0', () => {
+    const r = onBase('1.2.0');
+    r.client('{ id: string }');
     r.changeset('drop-name', 'major');
+
     expect(r.check()).toMatchObject({ bump: 'major', ok: true });
   });
 

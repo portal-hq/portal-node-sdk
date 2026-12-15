@@ -204,7 +204,8 @@ describe('compareSurface', () => {
   });
 });
 
-describe('surfaceLines', () => {
+// Runs the TypeScript compiler, which takes seconds with coverage on CI.
+describe('surfaceLines', { timeout: 30_000 }, () => {
   const lines = surfaceLines(fileURLToPath(new URL('./fixtures/surface-api.ts', import.meta.url)), 'custodian');
 
   it('branches a response union by schema, so fields with the same name stay apart', () => {
