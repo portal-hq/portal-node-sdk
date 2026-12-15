@@ -226,7 +226,7 @@ describe('surfaceLines', () => {
           'fixture:createFixtureClient(req)',
           'fixture:createFixtureClient req.apiKey: string',
           'fixture:createFixtureClient req.timeout?: number',
-          'fixture:createFixtureClient res: FixtureApi',
+          'fixture:createFixtureClient res: FixtureClient',
           'fixture:FixtureOptions req.apiKey: string',
           'fixture:FixtureError res.status: number',
           'fixture:version res: string',
@@ -242,6 +242,22 @@ describe('surfaceLines', () => {
 
     it('keeps undefined in the type of a field that is always present', () => {
       expect(entry).toContain('fixture:FixtureError res.code: string | undefined');
+    });
+
+    it('walks the client type the factory returns, so a method it leaves out is gone', () => {
+      expect(surfaceLines(fixture('surface-api.ts'), 'custodian')).toContain('custodian.hidden(req)');
+      expect(entry.filter((l) => l.startsWith('custodian.hidden'))).toEqual([]);
+    });
+
+    it("walks a generic method with its type parameter at the constraint", () => {
+      expect(entry).toEqual(
+        expect.arrayContaining(['custodian.build(req)', 'custodian.build req.family: "bitcoin" | "evm"', 'custodian.build res<Bitcoin>.transaction.rawTxHex: string']),
+      );
+      expect(entry.filter((l) => l.startsWith('custodian.build req.chain'))).toEqual([]);
+    });
+
+    it('records what a generic alias resolves to for each literal its parameter allows', () => {
+      expect(entry).toEqual(expect.arrayContaining(['fixture:ResultFor<"bitcoin"> res: Bitcoin', 'fixture:ResultFor<"evm"> res: Evm', 'export type fixture:ResultFor']));
     });
 
     it('leaves generated types to the client walk', () => {

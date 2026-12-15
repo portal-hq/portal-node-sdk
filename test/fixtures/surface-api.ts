@@ -9,4 +9,8 @@ export interface components {
 export class FixtureApi {
   readonly build = (req: { chain: string } & ({ amount: string } | { rawAmount: string })): Promise<components['schemas']['Evm'] | components['schemas']['Bitcoin']> =>
     Promise.resolve(req as never);
+
+  hidden(req: { id: string }): Promise<{ id: string }> {
+    return Promise.resolve(req);
+  }
 }
