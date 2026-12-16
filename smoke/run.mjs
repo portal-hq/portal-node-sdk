@@ -79,7 +79,17 @@ async function runWorkerd() {
     conditions: ['workerd', 'worker'],
     logLevel: 'silent',
   });
-  const mf = new Miniflare({ modules: true, script: out.outputFiles[0].text, compatibilityDate: '2026-07-30' });
+  const mf = new Miniflare({
+    workers: [
+      {
+        config: {
+          name: 'smoke',
+          compatibilityDate: '2026-07-30',
+          manifest: { mainModule: 'worker.mjs', modules: { 'worker.mjs': { type: 'esm', contents: out.outputFiles[0].text } } },
+        },
+      },
+    ],
+  });
   try {
     const res = await mf.dispatchFetch(`http://smoke/?baseUrl=${encodeURIComponent(baseUrl)}`);
     const body = await res.text();
