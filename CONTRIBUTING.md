@@ -36,7 +36,7 @@ The "Supported chains" list in the spec's `chain` parameter description (`- \`et
 
 ## Regenerating
 
-The "Regenerate from documentation" workflow copies each API's spec from `documentation` main, regenerates, and opens or updates a PR, on which CI posts the API surface diff as a comment. `documentation` starts it on every push to main that touches `openapi/`, and it can also be run by hand from the Actions tab. When pushes come quickly, the newest run cancels the one in progress, since both write the same PR branch.
+The "Regenerate from documentation" workflow copies each API's spec from `documentation` main, regenerates, and opens or updates a PR, on which CI posts the API surface diff as a comment. `documentation` starts it on every push to main that touches `openapi/`, and it can also be run by hand from the Actions tab. When pushes come quickly, the newest run cancels the one in progress, since both write the same PR branch. It needs the `DOCS_READ_TOKEN` secret (read access to `documentation`) for the checkout, and `GH_PAT` to open the PR.
 
 - If generation stops (an operation has no name, or a named operation is gone), the workflow fails and opens no PR. Add or fix the names in `sdk-names/` on a branch, then run the workflow from that branch.
 - If the surface check finds a breaking change (a method or field removed or changed, a new required request field, or a new member in a response union), CI fails on the PR until it adds a changeset with the right bump: minor or major before 1.0, major from 1.0.
