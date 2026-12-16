@@ -167,7 +167,7 @@ jobs:
   # Posts the result of each release to Slack, success or failure, through the org's Slack workflow webhook.
   notify:
     needs: [release, build, publish, tag, docs]
-    if: ${{ !cancelled() && (needs.release.outputs.publish == 'true' || needs.release.result == 'failure') }}
+    if: ${{ !cancelled() && (needs.release.outputs.tag == 'true' || needs.release.result == 'failure') }}
     runs-on: ubuntu-latest
     permissions: {}
     steps:
@@ -175,6 +175,7 @@ jobs:
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           VERSION: ${{ needs.release.outputs.version }}
+          NEEDS_PUBLISH: ${{ needs.release.outputs.publish }}
           RELEASE: ${{ needs.release.result }}
           PUBLISH: ${{ needs.publish.result }}
           TAG: ${{ needs.tag.result }}
@@ -185,7 +186,7 @@ jobs:
           if [ "$RELEASE" = failure ]; then
             title="Node SDK release workflow failed"
             body="The release job failed before publishing anything. Please check the GH Action Console. $RUN_URL"
-          elif [ "$PUBLISH" != success ]; then
+          elif [ "$NEEDS_PUBLISH" = true ] && [ "$PUBLISH" != success ]; then
             title="Publishing Node SDK $VERSION failed"
             body="@portal-hq/server $VERSION was not published. Please check the GH Action Console. $RUN_URL"
           elif [ "$TAG" != success ] || [ "$DOCS" != success ]; then
