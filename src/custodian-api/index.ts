@@ -6,6 +6,8 @@ import {
   type Chain,
   type ChainIds,
   type Eip155TransactionResult,
+  type GetTokenDelegationsParams,
+  type GetTokenDelegationsResult,
   type SolanaTransactionResult,
   type StellarTransactionResult,
   type TronTransactionResult,
@@ -35,12 +37,17 @@ export type CustodianApiClientOptions = {
 };
 
 /** Every Custodian API operation, as one method each. */
-export type CustodianApiClient = Omit<CustodianApi, 'buildTransaction'> & {
+export type CustodianApiClient = Omit<CustodianApi, 'buildTransaction' | 'getTokenDelegations'> & {
   /**
    * Builds an unsigned transaction. The result's shape follows the chain family of `chain`; for a chain the SDK
    * doesn't know, it can be any of them.
    */
   buildTransaction<C extends Chain>(req: BuildTransactionParams & { chain: C }, opts?: CallOptions): Promise<BuildTransactionResultFor<C>>;
+  /**
+   * Gets a token's delegation status. `delegateAddress` is required on EVM (eip155) chains, where the API answers 400
+   * without it, and optional on Solana.
+   */
+  getTokenDelegations<C extends Chain>(req: GetTokenDelegationsParamsFor<C>, opts?: CallOptions): Promise<GetTokenDelegationsResult>;
 };
 
 // The transaction `buildTransaction` returns for each chain family (the CAIP-2 namespace).
@@ -61,6 +68,15 @@ export type BuildTransactionResultFor<C extends Chain> = string extends C
     : [NamespaceOf<C>] extends [keyof BuildTransactionResults]
       ? BuildTransactionResults[NamespaceOf<C>]
       : BuildTransactionResult;
+
+/** `getTokenDelegations`' request for `chain` C: `delegateAddress` is required when C is an EVM (eip155) chain. */
+export type GetTokenDelegationsParamsFor<C extends Chain> = GetTokenDelegationsParams & { chain: C } & (string extends C
+    ? unknown
+    : [NamespaceOf<C>] extends [never]
+      ? unknown
+      : [NamespaceOf<C>] extends ['eip155']
+        ? { delegateAddress: string }
+        : unknown);
 
 /** Creates a Custodian API client that authenticates with your Portal API Key. */
 export function createCustodianApiClient(options: CustodianApiClientOptions): CustodianApiClient {
