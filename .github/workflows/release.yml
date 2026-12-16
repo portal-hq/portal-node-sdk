@@ -2,7 +2,7 @@ name: Release
 
 # On main: while changesets are pending, keep a "Version packages" PR open. Once that PR is merged, build and pack the
 # new version in its own job, publish the tarball to npm with trusted publishing (OIDC, no npm token) and provenance
-# from another, tag it, then update the TypeDoc reference.
+# from another, tag it, update the TypeDoc reference, then post the result to Slack.
 on:
   push:
     branches: [main]
@@ -163,3 +163,39 @@ jobs:
           path: docs-site
       - id: deploy
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+
+  # Posts the result of each release to Slack, success or failure, through the org's Slack workflow webhook.
+  notify:
+    needs: [release, build, publish, tag, docs]
+    if: ${{ !cancelled() && (needs.release.outputs.publish == 'true' || needs.release.result == 'failure') }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Post the result to Slack
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          VERSION: ${{ needs.release.outputs.version }}
+          RELEASE: ${{ needs.release.result }}
+          PUBLISH: ${{ needs.publish.result }}
+          TAG: ${{ needs.tag.result }}
+          DOCS: ${{ needs.docs.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          status=Failure
+          if [ "$RELEASE" = failure ]; then
+            title="Node SDK release workflow failed"
+            body="The release job failed before publishing anything. Please check the GH Action Console. $RUN_URL"
+          elif [ "$PUBLISH" != success ]; then
+            title="Publishing Node SDK $VERSION failed"
+            body="@portal-hq/server $VERSION was not published. Please check the GH Action Console. $RUN_URL"
+          elif [ "$TAG" != success ] || [ "$DOCS" != success ]; then
+            title="Node SDK $VERSION published, release unfinished"
+            body="@portal-hq/server $VERSION is on npm, but tagging or the docs deploy failed. Rerun the failed jobs: $RUN_URL"
+          else
+            title="Node SDK Published"
+            body="@portal-hq/server $VERSION is on npm: https://www.npmjs.com/package/@portal-hq/server/v/$VERSION"
+            status=Success
+          fi
+          # The webhook starts a Slack workflow that reads these three fields.
+          jq -n --arg title "$title" --arg body "$body" --arg status "$status" '{Title: $title, Body: $body, Status: $status}' |
+            curl -sSf -X POST -H 'Content-Type: application/json' --data @- "$SLACK_WEBHOOK_URL" > /dev/null
