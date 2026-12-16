@@ -1,6 +1,6 @@
 {
   "name": "@portal-hq/server",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Server-side SDK for Portal's Custodian API, on Node, Bun, Deno and Cloudflare Workers.",
   "license": "MIT",
   "type": "module",
