@@ -69,14 +69,19 @@ export type BuildTransactionResultFor<C extends Chain> = string extends C
       ? BuildTransactionResults[NamespaceOf<C>]
       : BuildTransactionResult;
 
-/** `getTokenDelegations`' request for `chain` C: `delegateAddress` is required when C is an EVM (eip155) chain. */
-export type GetTokenDelegationsParamsFor<C extends Chain> = GetTokenDelegationsParams & { chain: C } & (string extends C
-    ? unknown
-    : [NamespaceOf<C>] extends [never]
-      ? unknown
-      : [NamespaceOf<C>] extends ['eip155']
-        ? { delegateAddress: string }
-        : unknown);
+/**
+ * `getTokenDelegations`' request for `chain` C: `delegateAddress` is required when C is an EVM (eip155) chain. A union
+ * of chains gives one request per chain, so a chain that may be EVM needs it too.
+ */
+export type GetTokenDelegationsParamsFor<C extends Chain> = string extends C
+  ? GetTokenDelegationsParams & { chain: C }
+  : C extends unknown
+    ? GetTokenDelegationsParams & { chain: C } & ([NamespaceOf<C>] extends [never]
+        ? unknown
+        : [NamespaceOf<C>] extends ['eip155']
+          ? { delegateAddress: string }
+          : unknown)
+    : never;
 
 /** Creates a Custodian API client that authenticates with your Portal API Key. */
 export function createCustodianApiClient(options: CustodianApiClientOptions): CustodianApiClient {

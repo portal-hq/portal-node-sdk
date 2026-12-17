@@ -151,6 +151,10 @@ describe('createCustodianApiClient', () => {
     // @ts-expect-error EVM chains need the spender to check.
     const missingSpender = () => custodian.getTokenDelegations({ clientId: 'c1', chain: 'eip155:1', token: 'USDC' });
     expectTypeOf(missingSpender).toBeFunction();
+    const mixedChain = 'solana' as 'ethereum' | 'solana';
+    // @ts-expect-error A chain that may be EVM needs the spender too.
+    const mixedMissingSpender = () => custodian.getTokenDelegations({ clientId: 'c1', chain: mixedChain, token: 'USDC' });
+    expectTypeOf(mixedMissingSpender).toBeFunction();
 
     expect(new URL(requests[0]!.url).searchParams.get('delegateAddress')).toBe('0xd');
     expectTypeOf<GetTokenDelegationsParamsFor<'base'>['delegateAddress']>().toEqualTypeOf<string>();

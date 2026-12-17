@@ -177,6 +177,7 @@ jobs:
           VERSION: ${{ needs.release.outputs.version }}
           NEEDS_PUBLISH: ${{ needs.release.outputs.publish }}
           RELEASE: ${{ needs.release.result }}
+          BUILD: ${{ needs.build.result }}
           PUBLISH: ${{ needs.publish.result }}
           TAG: ${{ needs.tag.result }}
           DOCS: ${{ needs.docs.result }}
@@ -186,6 +187,9 @@ jobs:
           if [ "$RELEASE" = failure ]; then
             title="Node SDK release workflow failed"
             body="The release job failed before publishing anything. Please check the GH Action Console. $RUN_URL"
+          elif [ "$NEEDS_PUBLISH" = true ] && [ "$BUILD" != success ]; then
+            title="Building Node SDK $VERSION failed"
+            body="@portal-hq/server $VERSION was not built, so nothing was published. Please check the GH Action Console. $RUN_URL"
           elif [ "$NEEDS_PUBLISH" = true ] && [ "$PUBLISH" != success ]; then
             title="Publishing Node SDK $VERSION failed"
             body="@portal-hq/server $VERSION was not published. Please check the GH Action Console. $RUN_URL"
