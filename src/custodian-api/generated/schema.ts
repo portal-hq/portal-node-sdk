@@ -684,9 +684,23 @@ export interface components {
                 /** @description Chain-keyed map of wallet addresses and metadata. */
                 namespaces: {
                     [key: string]: {
+                        /**
+                         * @description The wallet's address in this namespace. Empty for `bip122`:
+                         *     pick a Bitcoin address from `bitcoin` instead.
+                         */
                         address: string;
                         /** @enum {string} */
                         curve: "SECP256K1" | "ED25519";
+                        /** @description The wallet's Bitcoin addresses. Present only on `bip122`. */
+                        bitcoin?: {
+                            /** @description Native SegWit (P2WPKH) addresses. */
+                            p2wpkh: {
+                                /** @description Bitcoin mainnet address (`bc1q...`). */
+                                mainnet: string;
+                                /** @description Bitcoin testnet address (`tb1q...`). */
+                                testnet: string;
+                            };
+                        };
                     };
                 };
             };
@@ -1422,6 +1436,16 @@ export interface operations {
                      *               "eip155": {
                      *                 "address": "0x6e818d8f9b6c53c59a2d957d36c2146e28906195",
                      *                 "curve": "SECP256K1"
+                     *               },
+                     *               "bip122": {
+                     *                 "address": "",
+                     *                 "curve": "SECP256K1",
+                     *                 "bitcoin": {
+                     *                   "p2wpkh": {
+                     *                     "mainnet": "bc1qpl54na90wlmdxj5z4wtz7cpp6p32dc9th54w0m",
+                     *                     "testnet": "tb1qpl54na90wlmdxj5z4wtz7cpp6p32dc9tajwa5g"
+                     *                   }
+                     *                 }
                      *               }
                      *             }
                      *           },
@@ -1574,6 +1598,16 @@ export interface operations {
                      *           "eip155": {
                      *             "address": "0x6e818d8f9b6c53c59a2d957d36c2146e28906195",
                      *             "curve": "SECP256K1"
+                     *           },
+                     *           "bip122": {
+                     *             "address": "",
+                     *             "curve": "SECP256K1",
+                     *             "bitcoin": {
+                     *               "p2wpkh": {
+                     *                 "mainnet": "bc1qpl54na90wlmdxj5z4wtz7cpp6p32dc9th54w0m",
+                     *                 "testnet": "tb1qpl54na90wlmdxj5z4wtz7cpp6p32dc9tajwa5g"
+                     *               }
+                     *             }
                      *           }
                      *         }
                      *       },

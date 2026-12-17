@@ -136,6 +136,13 @@ paths:
                         eip155:
                           address: "0x6e818d8f9b6c53c59a2d957d36c2146e28906195"
                           curve: "SECP256K1"
+                        bip122:
+                          address: ""
+                          curve: "SECP256K1"
+                          bitcoin:
+                            p2wpkh:
+                              mainnet: "bc1qpl54na90wlmdxj5z4wtz7cpp6p32dc9th54w0m"
+                              testnet: "tb1qpl54na90wlmdxj5z4wtz7cpp6p32dc9tajwa5g"
                     wallets:
                       - createdAt: "2024-04-16T21:15:45.144Z"
                         curve: "SECP256K1"
@@ -203,6 +210,13 @@ paths:
                     eip155:
                       address: "0x6e818d8f9b6c53c59a2d957d36c2146e28906195"
                       curve: "SECP256K1"
+                    bip122:
+                      address: ""
+                      curve: "SECP256K1"
+                      bitcoin:
+                        p2wpkh:
+                          mainnet: "bc1qpl54na90wlmdxj5z4wtz7cpp6p32dc9th54w0m"
+                          testnet: "tb1qpl54na90wlmdxj5z4wtz7cpp6p32dc9tajwa5g"
                 wallets:
                   - createdAt: "2024-04-16T21:15:45.144Z"
                     curve: "SECP256K1"
@@ -2620,9 +2634,31 @@ components:
                 properties:
                   address:
                     type: string
+                    description: |
+                      The wallet's address in this namespace. Empty for `bip122`:
+                      pick a Bitcoin address from `bitcoin` instead.
                   curve:
                     type: string
                     enum: [SECP256K1, ED25519]
+                  bitcoin:
+                    type: object
+                    description: The wallet's Bitcoin addresses. Present only on `bip122`.
+                    required:
+                      - p2wpkh
+                    properties:
+                      p2wpkh:
+                        type: object
+                        description: Native SegWit (P2WPKH) addresses.
+                        required:
+                          - mainnet
+                          - testnet
+                        properties:
+                          mainnet:
+                            type: string
+                            description: Bitcoin mainnet address (`bc1q...`).
+                          testnet:
+                            type: string
+                            description: Bitcoin testnet address (`tb1q...`).
         wallets:
           type: array
           items:
