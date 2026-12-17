@@ -8,6 +8,7 @@ import {
   type Chain,
   type Eip155TransactionResult,
   type GetAssetsParams,
+  type GetTokenDelegationsParamsFor,
   type SolanaTransactionResult,
   type StellarTransactionResult,
   type TronTransactionResult,
@@ -140,6 +141,27 @@ describe('createCustodianApiClient', () => {
     expectTypeOf<BuildTransactionResultFor<'ethereum' | 'solana'>>().toEqualTypeOf<Eip155TransactionResult | SolanaTransactionResult>();
     expectTypeOf<BuildTransactionResultFor<'a-chain-added-later'>>().toEqualTypeOf<BuildTransactionResult>();
     expectTypeOf<BuildTransactionResultFor<Chain>>().toEqualTypeOf<BuildTransactionResult>();
+  });
+
+  it('requires delegateAddress for getTokenDelegations on EVM chains only', async () => {
+    const { fetch, requests } = fakeFetch(json({ delegations: [] }));
+    const custodian = createCustodianApiClient({ apiKey, fetch });
+
+    await custodian.getTokenDelegations({ clientId: 'c1', chain: 'ethereum', token: 'USDC', delegateAddress: '0xd' });
+    // @ts-expect-error EVM chains need the spender to check.
+    const missingSpender = () => custodian.getTokenDelegations({ clientId: 'c1', chain: 'eip155:1', token: 'USDC' });
+    expectTypeOf(missingSpender).toBeFunction();
+    const mixedChain = 'solana' as 'ethereum' | 'solana';
+    // @ts-expect-error A chain that may be EVM needs the spender too.
+    const mixedMissingSpender = () => custodian.getTokenDelegations({ clientId: 'c1', chain: mixedChain, token: 'USDC' });
+    expectTypeOf(mixedMissingSpender).toBeFunction();
+
+    expect(new URL(requests[0]!.url).searchParams.get('delegateAddress')).toBe('0xd');
+    expectTypeOf<GetTokenDelegationsParamsFor<'base'>['delegateAddress']>().toEqualTypeOf<string>();
+    expectTypeOf<GetTokenDelegationsParamsFor<'solana-devnet'>['delegateAddress']>().toEqualTypeOf<string | undefined>();
+    expectTypeOf<GetTokenDelegationsParamsFor<'ethereum' | 'solana'>['delegateAddress']>().toEqualTypeOf<string | undefined>();
+    expectTypeOf<GetTokenDelegationsParamsFor<'a-chain-added-later'>['delegateAddress']>().toEqualTypeOf<string | undefined>();
+    expectTypeOf<GetTokenDelegationsParamsFor<Chain>['delegateAddress']>().toEqualTypeOf<string | undefined>();
   });
 
   it('refuses to start in a browser, where the API key would be exposed', () => {
